@@ -1,0 +1,134 @@
+{
+  "project_info": {
+    "project_number": "505749897845",
+    "project_id": "ai-app-3dd53",
+    "storage_bucket": "ai-app-3dd53.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:505749897845:android:4ef9b3e3be3d048372ee3c",
+        "android_client_info": {
+          "package_name": "com.aiartistgallery"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "505749897845-hmothganaugu2lo9v0ob5brkequut664.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aiartistgallery",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "505749897845-tho3m7eldon7fjmbvepnbukhgh73iceh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aiartistgallery",
+            "certificate_hash": "7f7ba8ac0d14b41141816233fb747c1309e9eac0"
+          }
+        },
+        {
+          "client_id": "505749897845-nee7riq5nt2uaphef5h6cfs08cupkcla.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPo1FiqHGKfbrR-S5HLwakSJzAhgnuHoM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "505749897845-muq92vhd6spr1clqpgm8aujv503ids1g.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "505749897845-mogfjg0i3f99av6tp67qhcqrb2roidrr.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "nsn.ai.art.gallery"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:505749897845:android:e6057ad0d7b944b772ee3c",
+        "android_client_info": {
+          "package_name": "com.kids.nsn"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "505749897845-nee7riq5nt2uaphef5h6cfs08cupkcla.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPo1FiqHGKfbrR-S5HLwakSJzAhgnuHoM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "505749897845-muq92vhd6spr1clqpgm8aujv503ids1g.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "505749897845-mogfjg0i3f99av6tp67qhcqrb2roidrr.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "nsn.ai.art.gallery"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:505749897845:android:20226f0d674009d672ee3c",
+        "android_client_info": {
+          "package_name": "com.kids.nsn"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "505749897845-nee7riq5nt2uaphef5h6cfs08cupkcla.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPo1FiqHGKfbrR-S5HLwakSJzAhgnuHoM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "505749897845-muq92vhd6spr1clqpgm8aujv503ids1g.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "505749897845-mogfjg0i3f99av6tp67qhcqrb2roidrr.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "nsn.ai.art.gallery"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
