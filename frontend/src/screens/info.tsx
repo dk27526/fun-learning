@@ -9,6 +9,11 @@ const SCREENS = {
     title: 'Star Math',
     path: '/home',
   },
+  GameModePicker: {
+    name: 'GameModePicker',
+    title: 'Game Mode Picker',
+    path: '/game-mode-picker',
+  },
 }
 
 export default SCREENS;

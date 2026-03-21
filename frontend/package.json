@@ -71,7 +71,6 @@
     "react-native-blob-util": "^0.23.2",
     "react-native-gesture-handler": "~2.24.0",
     "react-native-get-random-values": "^1.11.0",
-    "react-native-google-mobile-ads": "^15.7.0",
     "react-native-image-crop-picker": "^0.50.1",
     "react-native-purchases": "^9.4.3",
     "react-native-safe-area-context": "5.4.0",

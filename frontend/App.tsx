@@ -7,7 +7,6 @@ import { I18nProvider } from './src/i18n/context';
 import { getDeviceIdAsync } from '@/services/DeviceService';
 import { useCommonStore } from '@/stores/Common';
 import { DARK_MODE_COLORS, LIGHT_MODE_COLORS } from '@/utils/Colors';
-import { initAds } from '@/services/ads/adservice';
 import * as WebBrowser from 'expo-web-browser';
 import { useUserStore } from '@/stores/User';
 
@@ -48,7 +47,6 @@ function App() {
 
   useEffect(() => {
     getDeviceIdAsync();
-    initAds();
     // initializeSubscription();
   }, []);
 

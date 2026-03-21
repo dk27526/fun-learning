@@ -132,8 +132,8 @@ const Home = () => {
     <>
       <ScreenContainer>
         <ImageBackground
-          source={require('@/assets/png/dotBg.png')}
-          resizeMode="repeat"
+          source={require('@/assets/png/bg.png')}
+          resizeMode="cover"
           style={styles.backgroundOverlay}
         />
 

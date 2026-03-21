@@ -8,9 +8,6 @@ import { useCommonStore } from "@/stores/Common";
 import { useNavFunc } from "@/navigation/useNavFunc";
 import SCREENS from "@/screens/info";
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
-import { showRewardedAd } from "@/services/ads/rewarded";
-
-
 const LoginRequestBottomSheet = React.forwardRef<any, BottomSheetProps>((props, ref) => {
   const { t } = useTranslation();
   const { darkMode } = useCommonStore();
@@ -36,12 +33,6 @@ const LoginRequestBottomSheet = React.forwardRef<any, BottomSheetProps>((props, 
     navigate(SCREENS.Pricing.name);
     // alert("Coming soon");
   }
-  const handleWatchAd = () => {
-    showRewardedAd(reward => {
-      console.log(`User got ${reward.amount} ${reward.type}`);
-    });
-  };
-
   return (
     <BottomSheet
       ref={bottomSheetRef}
@@ -83,18 +74,6 @@ const LoginRequestBottomSheet = React.forwardRef<any, BottomSheetProps>((props, 
             left={<FontAwesome5 name="crown" size={16} color={darkMode ? "#FFAC33" : "white"} />}
           />
           <Space size="4x" />
-          <Button
-            title={t('watchAds')}
-            onPress={handleWatchAd}
-            type={!darkMode ? "light" : "primary"}
-            borderColor={darkMode ? undefined : "primaryA"}
-            backgroundColor={darkMode ? "backgroundLight2" : undefined}
-            onHoverBackgroundColor={darkMode ? "backgroundLight2" : undefined}
-            titleProps={{
-              color: darkMode ? "white" : "primaryA",
-            }}
-            left={<FontAwesome5 name="ad" size={16} color={darkMode ? "#FFAC33" : "white"} />}
-          />
         </Box>
         :
         <Box padding="8x" paddingBottom="10x">
