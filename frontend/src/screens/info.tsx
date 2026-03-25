@@ -14,6 +14,11 @@ const SCREENS = {
     title: 'Game Mode Picker',
     path: '/game-mode-picker',
   },
+  Profiles: {
+    name: 'Profiles',
+    title: 'Profiles',
+    path: '/profiles',
+  },
 }
 
 export default SCREENS;
