@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Animated, Pressable, ScrollView, ImageBackground } from 'react-native';
+import { StyleSheet, Animated, Pressable, ScrollView, ImageBackground, View } from 'react-native';
 import { ScreenContainer } from '@/components';
-import { Box, RText, Space, useConfigColors } from '@/components/ui-kit';
-import { MathLevel, LevelConfig, VietnameseLevel } from '@/types';
+import { Box, Col, RText, Space, useConfigColors } from '@/components/ui-kit';
+import { Kid, MathLevel, LevelConfig, VietnameseLevel } from '@/types';
 import LocalStorage from '@/utils/LocalStorage';
 import { useNavFunc } from '@/navigation/useNavFunc';
 import { playButton } from '@/services/Sfx';
+import BottomBar from '@/navigation/BottomBar';
+import { getSelectedKidId, loadKids } from '@/services/ProfilesService';
+import { useFocusEffect } from '@react-navigation/native';
 
 const LEVELS: LevelConfig[] = [
   {
@@ -29,13 +32,13 @@ const LEVELS: LevelConfig[] = [
     subject: 'Math',
     color: '#a78bfa' // purple-400
   },
-  {
-    id: MathLevel.MIXED,
-    label: 'Level 4',
-    description: 'Plus and Minus ➕➖',
-    subject: 'Math',
-    color: '#fb923c' // orange-400
-  },
+  // {
+  //   id: MathLevel.MIXED,
+  //   label: 'Level 4',
+  //   description: 'Plus and Minus ➕➖',
+  //   subject: 'Math',
+  //   color: '#fb923c' // orange-400
+  // },
   {
     id: VietnameseLevel.EASY,
     label: 'Level 1',
@@ -59,10 +62,42 @@ const LEVELS: LevelConfig[] = [
   },
 ];
 
+const SUBJECTS: LevelConfig[] = [
+  {
+    id: 'Math',
+    label: 'Math',
+    description: 'Toán',
+    subject: 'Math',
+    color: '#34d399' // emerald-400
+  },
+  {
+    id: 'Vietnamese',
+    label: 'Vietnamese',
+    description: 'Tiếng Việt',
+    subject: 'Vietnamese',
+    color: '#65ea65'
+  },
+  // {
+  //   id: MathLevel.MIXED,
+  //   label: 'Level 4',
+  //   description: 'Plus and Minus ➕➖',
+  //   subject: 'Math',
+  //   color: '#fb923c' // orange-400
+  // },
+  {
+    id: 'English',
+    label: 'English',
+    description: 'Tiếng Anh',
+    subject: 'English',
+    color: '#65ea65'
+  },
+];
+
 const Home = () => {
   const { route, navigate } = useNavFunc();
-  const params = route.params as { score?: number } | undefined;
+  const params = route.params as { score?: number; selectedKidId?: string; selectedKidUpdatedAt?: number } | undefined;
   const [score, setScore] = useState<number>(params?.score || 0);
+  const [selectedKid, setSelectedKid] = useState<Kid | null>(null);
   const [bounceAnim] = useState(new Animated.Value(0));
   const colors = useConfigColors();
 
@@ -118,6 +153,35 @@ const Home = () => {
     return () => bounce.stop();
   }, [bounceAnim]);
 
+  useFocusEffect(
+    React.useCallback(() => {
+      const loadSelectedKid = async () => {
+        try {
+          const [kids, selectedKidId] = await Promise.all([loadKids(), getSelectedKidId()]);
+          const kid = kids.find((item) => item.id === selectedKidId) || null;
+          setSelectedKid(kid);
+        } catch (error) {
+          console.error('Error loading selected kid:', error);
+          setSelectedKid(null);
+        }
+      };
+      loadSelectedKid();
+    }, [])
+  );
+
+  useEffect(() => {
+    const loadSelectedKid = async () => {
+      try {
+        const [kids, selectedKidId] = await Promise.all([loadKids(), getSelectedKidId()]);
+        const kid = kids.find((item) => item.id === selectedKidId) || null;
+        setSelectedKid(kid);
+      } catch (error) {
+        setSelectedKid(null);
+      }
+    };
+    loadSelectedKid();
+  }, [params?.selectedKidId, params?.selectedKidUpdatedAt]);
+
   const translateY = bounceAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [0, -10],
@@ -126,6 +190,11 @@ const Home = () => {
   const handleLevelPress = (levelId: MathLevel | VietnameseLevel, subject: 'Math' | 'Vietnamese') => {
     playButton();
     navigate('GameModePicker', { level: levelId, subject: subject });
+  };
+
+  const handleSubjectPress = (subjectId: string) => {
+    playButton();
+    navigate('SelectLevels', { subject: subjectId });
   };
 
   return (
@@ -138,62 +207,48 @@ const Home = () => {
         />
 
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          {selectedKid && (
+            <View style={[styles.selectedKidCard, { backgroundColor: selectedKid.color }]}>
+              <Box flexDirection="row" alignItems="center" justifyContent="space-between">
+                <Box flexDirection="row" alignItems="center" gap="2x">
+                  <Box style={[styles.selectedKidAvatar, { backgroundColor: selectedKid.color }]}>
+                    <RText type="h1">{selectedKid.avatar}</RText>
+                  </Box>
+                  <Col>
+                    <RText type="h5" fontWeight="bold" color="black">
+                      Xin chào {selectedKid.name}!
+                    </RText>
+                    <RText type="l4" fontWeight="medium" color="black">
+                      Bé đã sẵn sàng chưa nào?
+                    </RText>
+                  </Col>
+                </Box>
+                <View style={{ backgroundColor: 'white', padding: 10, borderRadius: 100 }}>
+                  <RText type="l2" fontWeight="bold" color="black">
+                    {selectedKid.stars.reduce((sum, s) => sum + (s.count || 0), 0)} ⭐
+                  </RText>
+                </View>
+              </Box>
+            </View>
+          )}
           <Box flex={1} padding="4x" style={[styles.contentContainer, { zIndex: 1 }]}>
             <Box paddingVertical="4x">
 
               {/* Title Section with Bounce Animation */}
-              <Animated.View style={{ transform: [{ translateY }], marginBottom: 16 }}>
-                <Box alignItems="center" marginBottom="6x" paddingTop="4x">
-                  <Box
-                    style={[
-                      styles.iconContainer,
-                      { backgroundColor: '#fef3c7' } // yellow-100
-                    ]}
-                    padding="3x"
-                    marginBottom="2x"
-                  >
-                    <RText type="h1" style={{ color: '#f59e0b' }}>✨</RText>
-                  </Box>
+              <Animated.View style={{ transform: [{ translateY }], marginTop: 20, marginBottom: 16 }}>
+                <Box alignItems="center" marginBottom="6x" paddingTop="20x">
                   <RText type="h1" fontWeight="bold" style={[styles.title, { color: '#1e293b' }]}>
                     Fun Learning
                   </RText>
-                  <Space size="1x" />
-                  <RText type="l1" style={{ color: '#64748b' }} fontWeight="medium">
-                    Play & Learn at the same time
-                  </RText>
                 </Box>
               </Animated.View>
-
+              <Space size="8x" />
               {/* Level Buttons */}
-              <Box style={{ width: '100%' }} gap="3x">
-                <RText type="h4" fontWeight="bold" color="black" style={styles.levelLabel}>
-                  Math 🧮
-                </RText>
-                {LEVELS.filter(level => level.subject === 'Math').map((level) => (
+              <Box style={{ width: '100%' }} gap="8x">
+                {SUBJECTS.map((level) => (
                   <Pressable
                     key={level.id}
-                    onPress={() => handleLevelPress(level.id, level.subject)}
-                    style={({ pressed }) => [
-                      styles.levelButton,
-                      { backgroundColor: level.color },
-                      pressed && styles.buttonPressed,
-                    ]}
-                  >
-                    <RText type="l3" fontWeight="bold" color="white" style={styles.levelLabel}>
-                      {level.label}
-                    </RText>
-                    <RText type="h4" fontWeight="bold" color="white" style={styles.levelDescription} align="center">
-                      {level.description}
-                    </RText>
-                  </Pressable>
-                ))}
-                <RText type="h4" fontWeight="bold" color="black" style={styles.levelLabel}>
-                  Vietnamese 🇻🇳
-                </RText>
-                {LEVELS.filter(level => level.subject === 'Vietnamese').map((level) => (
-                  <Pressable
-                    key={level.id}
-                    onPress={() => handleLevelPress(level.id, level.subject)}
+                    onPress={() => handleSubjectPress(level.id)}
                     style={({ pressed }) => [
                       styles.levelButton,
                       { backgroundColor: level.color },
@@ -212,6 +267,7 @@ const Home = () => {
             </Box>
           </Box>
         </ScrollView>
+        <BottomBar />
       </ScreenContainer>
     </>
   );
@@ -261,6 +317,36 @@ const styles = StyleSheet.create({
   },
   title: {
     letterSpacing: -0.5,
+  },
+  selectedKidCard: {
+    // borderBottomLeftRadius: 25,
+    // borderBottomRightRadius: 25,
+    borderRadius: 25,
+    padding: 12,
+    paddingTop: 20,
+    position: 'absolute',
+    top: 20,
+    left: 20,
+    right: 20,
+    zIndex: 100,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  selectedKidLabel: {
+    color: '#64748b',
+    marginBottom: 8,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  selectedKidAvatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   levelButton: {
     width: '100%',

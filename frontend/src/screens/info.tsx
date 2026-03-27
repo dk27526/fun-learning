@@ -14,10 +14,15 @@ const SCREENS = {
     title: 'Game Mode Picker',
     path: '/game-mode-picker',
   },
-  Profiles: {
-    name: 'Profiles',
-    title: 'Profiles',
-    path: '/profiles',
+  SelectLevels: {
+    name: 'SelectLevels',
+    title: 'Select Levels',
+    path: '/select-levels',
+  },
+  StarJar: {
+    name: 'StarJar',
+    title: 'Star Jar',
+    path: '/star-jar',
   },
 }
 

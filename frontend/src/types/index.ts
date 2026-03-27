@@ -86,6 +86,12 @@ export enum VietnameseLevel {
   HARD = 'VIETNAMESE_HARD',
 }
 
+export enum EnglishLevel {
+  EASY = 'ENGLISH_EASY',
+  MEDIUM = 'ENGLISH_MEDIUM',
+  HARD = 'ENGLISH_HARD',
+}
+
 export interface Question {
   id: string;
   text: string; // The textual question, e.g., "3 + 2" or "Count the apples"
@@ -95,10 +101,10 @@ export interface Question {
 }
 
 export interface LevelConfig {
-  id: MathLevel | VietnameseLevel;
+  id: string;
   label: string;
   description: string;
-  subject: 'Math' | 'Vietnamese';
+  subject: 'Math' | 'Vietnamese' | 'English';
   color: string; // Color name or hex for React Native
 }
 

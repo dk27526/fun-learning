@@ -1,11 +1,11 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { SvgAccount, SvgHome } from '@/assets/svg';
+import { SvgHome, SvgStar } from '@/assets/svg';
 import SCREENS from '@/screens/info';
 import { useConfigColors } from '@/components';
 import { useTranslation } from '@/i18n/context';
 import { StyleSheet, View } from 'react-native';
-import { Home } from '@/screens';
+import { Home, StarJar } from '@/screens';
 import { playButton } from '@/services/Sfx';
 
 const BottomTab = createBottomTabNavigator();
@@ -17,6 +17,7 @@ const BottomTabNavigation = () => {
 
   const tabs = [
     { icon: SvgHome, screen: SCREENS.Home, component: Home, name: 'home', color: colors?.yellow400 },
+    { icon: SvgStar, screen: SCREENS.StarJar, component: StarJar, name: 'star-jar', color: colors?.yellow400 },
   ];
 
   return (
@@ -45,6 +46,7 @@ const BottomTabNavigation = () => {
             options={{
               title: tab.screen.title,
               tabBarLabel: '',
+              tabBarStyle: { display: 'none' },
               tabBarIcon: ({ focused }) => {
                 return (
                   <View

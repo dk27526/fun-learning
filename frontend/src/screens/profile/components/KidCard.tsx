@@ -8,18 +8,16 @@ import { playButton } from '@/services/Sfx';
 type Props = {
     kid: Kid;
     onAddStar?: (kidId: string) => void;
-    onSelectKid?: (kidId: string) => void;
-    selected?: boolean;
 };
-const KidCard: React.FC<Props> = ({ kid, onAddStar, onSelectKid, selected = false }) => {
+const KidCard: React.FC<Props> = ({ kid, onAddStar }) => {
     const total = kid.stars.reduce((sum, s) => sum + (s.count || 0), 0);
     const lastReward = kid.stars.length
         ? `Last reward ${new Date(kid.stars[kid.stars.length - 1].timestamp).toLocaleDateString()}`
         : 'Start their journey!';
 
     return (
-        <Pressable style={styles.shadowWrapper} onPress={() => onSelectKid?.(kid.id)}>
-            <View style={[styles.whiteBorder, selected && styles.selectedBorder]}>
+        <View style={styles.shadowWrapper}>
+            <View style={styles.whiteBorder}>
                 <LinearGradient
                     colors={[kid.color || '#60a5fa', '#FFFFFF']}
                     locations={[0, 0.5]}
@@ -63,7 +61,7 @@ const KidCard: React.FC<Props> = ({ kid, onAddStar, onSelectKid, selected = fals
                     </Box>
                 </LinearGradient>
             </View>
-        </Pressable>
+        </View>
     );
 };
 
@@ -82,11 +80,6 @@ const styles = StyleSheet.create({
         padding: 6,
         borderRadius: 30,
     },
-    selectedBorder: {
-        borderWidth: 3,
-        borderColor: '#10b981',
-    },
-
     card: {
         borderRadius: 26,
         paddingVertical: 10,

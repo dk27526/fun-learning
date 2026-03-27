@@ -3,7 +3,7 @@ import { StyleSheet, View, ImageBackground, Pressable, Animated, ScrollView, use
 import { ScreenContainer } from '@/components';
 import { Box, RText, Space } from '@/components/ui-kit';
 import { Kid, StarRecord } from '@/types';
-import { clearSelectedKidId, createKid, deleteKid, getSelectedKidId, loadKids, saveKids, setSelectedKidId } from '@/services/ProfilesService';
+import { clearSelectedKidId, createKid, deleteKid, getSelectedKidId, loadKids, saveKids } from '@/services/ProfilesService';
 import MathModal from './components/MathModal';
 import ProfileManagerModal from './components/ProfileManagerModal';
 import KidCard from './components/KidCard';
@@ -11,8 +11,9 @@ import AddStarModal from './components/AddStarModal';
 import { Octicons, Ionicons } from '@expo/vector-icons';
 import { playButton } from '@/services/Sfx';
 import BottomBar from '@/navigation/BottomBar';
+import { useFocusEffect } from '@react-navigation/native';
 
-const Profiles = () => {
+const StarJar = () => {
   const [kids, setKids] = useState<Kid[]>([]);
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState('⭐️');
@@ -29,72 +30,31 @@ const Profiles = () => {
     | { type: 'settings' }
     | null
   >(null);
-  const [selectedKidId, setSelectedKidIdState] = useState<string | null>(null);
-
   useEffect(() => {
     let mounted = true;
     loadKids().then(data => {
       if (mounted) setKids(Array.isArray(data) ? data : []);
-    });
-    getSelectedKidId().then(id => {
-      if (mounted) setSelectedKidIdState(id);
     });
     return () => {
       mounted = false;
     };
   }, []);
 
+  useFocusEffect(
+    React.useCallback(() => {
+      let active = true;
+      loadKids().then(data => {
+        if (active) setKids(Array.isArray(data) ? data : []);
+      });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
+
   useEffect(() => {
     saveKids(kids);
   }, [kids]);
-
-  const handleCreate = () => {
-    const trimmed = name.trim();
-    if (!trimmed) return;
-    setPendingAction({ type: 'create', payload: { name: trimmed, avatar, color } });
-    setMathModalVisible(true);
-  };
-
-  const handleDelete = (id: string) => {
-    setPendingAction({ type: 'delete', payload: { id } });
-    setMathModalVisible(true);
-  };
-
-  const handleSelectKid = async (id: string) => {
-    playButton();
-    setSelectedKidIdState(id);
-    await setSelectedKidId(id);
-  };
-
-  const handleMathSuccess = () => {
-    if (!pendingAction) return;
-    if (pendingAction.type === 'create') {
-      setKids(prev => createKid(prev, pendingAction.payload));
-      setName('');
-    }
-    if (pendingAction.type === 'delete') {
-      setKids(prev => deleteKid(prev, pendingAction.payload.id));
-      if (selectedKidId === pendingAction.payload.id) {
-        setSelectedKidIdState(null);
-        clearSelectedKidId();
-      }
-    }
-    if (pendingAction.type === 'settings') {
-      setProfileManagerVisible(true);
-    }
-    setPendingAction(null);
-  };
-
-  const handleMathClose = () => {
-    setPendingAction(null);
-    setMathModalVisible(false);
-  };
-
-  const handleOpenSettings = () => {
-    playButton();
-    setPendingAction({ type: 'settings' });
-    setMathModalVisible(true);
-  };
 
   const handleAddStar = (reason: string, count: number) => {
     if (!addStarState.kidId) return;
@@ -119,18 +79,6 @@ const Profiles = () => {
         resizeMode="cover"
         style={styles.background}
       />
-      <MathModal
-        visible={mathModalVisible}
-        onClose={handleMathClose}
-        onSuccess={handleMathSuccess}
-      />
-      <ProfileManagerModal
-        visible={profileManagerVisible}
-        onClose={() => setProfileManagerVisible(false)}
-        kids={kids}
-        onAddKid={(kid) => setKids(prev => createKid(prev, kid))}
-        onDeleteKid={(id) => setKids(prev => deleteKid(prev, id))}
-      />
       <AddStarModal
         visible={addStarState.isOpen}
         onClose={() => setAddStarState({ isOpen: false, kidId: null })}
@@ -149,15 +97,6 @@ const Profiles = () => {
               <RText type="h4" fontWeight="bold" color="black">
                 StarJar
               </RText>
-            </Pressable>
-            <Pressable
-              onPress={handleOpenSettings}
-              onPressIn={() => Animated.spring(settingsScale, { toValue: 0.92, useNativeDriver: true }).start()}
-              onPressOut={() => Animated.spring(settingsScale, { toValue: 1, useNativeDriver: true }).start()}
-            >
-              <Animated.View style={[styles.settingsButton, { transform: [{ scale: settingsScale }] }]}>
-                <Ionicons name="settings-outline" size={24} color="gray" />
-              </Animated.View>
             </Pressable>
           </Box>
 
@@ -179,17 +118,6 @@ const Profiles = () => {
                   Ask your parent to set up a profile in settings!
                 </RText>
                 <Space size="6x" />
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.openSettingsButton,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={handleOpenSettings}
-                >
-                  <RText type="l2" color="white" fontWeight="bold">
-                    Open Settings
-                  </RText>
-                </Pressable>
               </Box>
             ) : (
               <View style={[styles.cardsGrid, isWide && styles.cardsGridWide]}>
@@ -197,8 +125,6 @@ const Profiles = () => {
                 <View key={kid.id} style={[styles.cardWrap, isWide && styles.cardWrapWide]}>
                     <KidCard
                       kid={kid}
-                      selected={kid.id === selectedKidId}
-                      onSelectKid={handleSelectKid}
                       onAddStar={(kidId) => setAddStarState({ isOpen: true, kidId })}
                     />
                     <Space size="3x" />
@@ -317,4 +243,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Profiles;
+export default StarJar;

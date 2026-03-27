@@ -47,4 +47,6 @@ export { default as SvgBookmark } from "./ic_bookmark"
 export { default as SvgCommunity } from "./community"
 export { default as SvgPlus } from "./plus"
 export { default as SvgHome2 } from "./home2"
+export { default as SvgStar } from "./star"
+export { default as SvgChild } from "./child"
 
