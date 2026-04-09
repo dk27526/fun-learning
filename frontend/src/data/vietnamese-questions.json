@@ -1,0 +1,279 @@
+{
+  "easy": [
+    {
+      "id": "vn-easy-1",
+      "word": "mèo",
+      "emoji": "🐱",
+      "questionText": "Con vật nào kêu meo meo?",
+      "correctAnswer": "mèo",
+      "options": ["mèo", "chó", "cá", "gà"],
+      "pronunciation": "mèo"
+    },
+    {
+      "id": "vn-easy-2",
+      "word": "chó",
+      "emoji": "🐶",
+      "questionText": "Con vật nào giữ nhà?",
+      "correctAnswer": "chó",
+      "options": ["mèo", "chó", "thỏ", "vịt"],
+      "pronunciation": "chó"
+    },
+    {
+      "id": "vn-easy-3",
+      "word": "cam",
+      "emoji": "🍊",
+      "questionText": "Quả gì có màu cam?",
+      "correctAnswer": "cam",
+      "options": ["cam", "chuối", "nho", "táo"],
+      "pronunciation": "cam"
+    },
+    {
+      "id": "vn-easy-4",
+      "word": "chuối",
+      "emoji": "🍌",
+      "questionText": "Quả gì dài và màu vàng?",
+      "correctAnswer": "chuối",
+      "options": ["xoài", "chuối", "ổi", "dưa"],
+      "pronunciation": "chuối"
+    },
+    {
+      "id": "vn-easy-5",
+      "word": "đỏ",
+      "emoji": "🟥",
+      "questionText": "Màu của trái tim thường là màu gì?",
+      "correctAnswer": "đỏ",
+      "options": ["xanh", "đỏ", "tím", "đen"],
+      "pronunciation": "đỏ"
+    },
+    {
+      "id": "vn-easy-6",
+      "word": "xanh",
+      "emoji": "🟩",
+      "questionText": "Màu của lá cây là màu gì?",
+      "correctAnswer": "xanh",
+      "options": ["hồng", "xanh", "cam", "nâu"],
+      "pronunciation": "xanh"
+    },
+    {
+      "id": "vn-easy-7",
+      "word": "tay",
+      "emoji": "✋",
+      "questionText": "Bộ phận nào giúp con vẫy chào?",
+      "correctAnswer": "tay",
+      "options": ["tai", "tay", "mũi", "mắt"],
+      "pronunciation": "tay"
+    },
+    {
+      "id": "vn-easy-8",
+      "word": "mắt",
+      "emoji": "👀",
+      "questionText": "Bộ phận nào giúp con nhìn?",
+      "correctAnswer": "mắt",
+      "options": ["mắt", "chân", "miệng", "tay"],
+      "pronunciation": "mắt"
+    },
+    {
+      "id": "vn-easy-9",
+      "word": "mẹ",
+      "emoji": "👩",
+      "questionText": "Ai thường ôm con ngủ?",
+      "correctAnswer": "mẹ",
+      "options": ["ông", "mẹ", "bạn", "cô"],
+      "pronunciation": "mẹ"
+    },
+    {
+      "id": "vn-easy-10",
+      "word": "ba",
+      "emoji": "👨",
+      "questionText": "Ai thường đưa con đi chơi?",
+      "correctAnswer": "ba",
+      "options": ["ba", "chị", "bà", "bạn"],
+      "pronunciation": "ba"
+    }
+  ],
+  "medium": [
+    {
+      "id": "vn-medium-1",
+      "word": "bút chì",
+      "emoji": "✏️",
+      "questionText": "Đồ dùng nào để viết trong lớp?",
+      "correctAnswer": "bút chì",
+      "options": ["bút chì", "muỗng", "nón", "chăn"],
+      "pronunciation": "bút chì"
+    },
+    {
+      "id": "vn-medium-2",
+      "word": "thước",
+      "emoji": "📏",
+      "questionText": "Dụng cụ nào để kẻ đường thẳng?",
+      "correctAnswer": "thước",
+      "options": ["thước", "giày", "ly", "quạt"],
+      "pronunciation": "thước"
+    },
+    {
+      "id": "vn-medium-3",
+      "word": "xe đạp",
+      "emoji": "🚲",
+      "questionText": "Phương tiện nào có hai bánh và phải đạp?",
+      "correctAnswer": "xe đạp",
+      "options": ["xe đạp", "tàu", "máy bay", "thuyền"],
+      "pronunciation": "xe đạp"
+    },
+    {
+      "id": "vn-medium-4",
+      "word": "xe buýt",
+      "emoji": "🚌",
+      "questionText": "Xe gì chở nhiều người cùng lúc?",
+      "correctAnswer": "xe buýt",
+      "options": ["xe buýt", "xe đạp", "xe nôi", "xe đồ chơi"],
+      "pronunciation": "xe buýt"
+    },
+    {
+      "id": "vn-medium-5",
+      "word": "đọc sách",
+      "emoji": "📖",
+      "questionText": "Hoạt động nào giúp con học thêm nhiều điều?",
+      "correctAnswer": "đọc sách",
+      "options": ["ngủ", "đọc sách", "nhảy dây", "ăn cơm"],
+      "pronunciation": "đọc sách"
+    },
+    {
+      "id": "vn-medium-6",
+      "word": "đánh răng",
+      "emoji": "🪥",
+      "questionText": "Việc gì nên làm buổi sáng và buổi tối?",
+      "correctAnswer": "đánh răng",
+      "options": ["đánh răng", "xem TV", "đá bóng", "vẽ tranh"],
+      "pronunciation": "đánh răng"
+    },
+    {
+      "id": "vn-medium-7",
+      "word": "mưa",
+      "emoji": "🌧️",
+      "questionText": "Trời có giọt nước rơi xuống gọi là gì?",
+      "correctAnswer": "mưa",
+      "options": ["nắng", "mưa", "gió", "sương"],
+      "pronunciation": "mưa"
+    },
+    {
+      "id": "vn-medium-8",
+      "word": "nắng",
+      "emoji": "☀️",
+      "questionText": "Trời sáng và có mặt trời gọi là gì?",
+      "correctAnswer": "nắng",
+      "options": ["mưa", "nắng", "bão", "sấm"],
+      "pronunciation": "nắng"
+    },
+    {
+      "id": "vn-medium-9",
+      "word": "rửa tay",
+      "emoji": "🧼",
+      "questionText": "Trước khi ăn con nên làm gì?",
+      "correctAnswer": "rửa tay",
+      "options": ["rửa tay", "chạy nhảy", "hát", "ngủ"],
+      "pronunciation": "rửa tay"
+    },
+    {
+      "id": "vn-medium-10",
+      "word": "mặc áo",
+      "emoji": "👕",
+      "questionText": "Trước khi ra ngoài con cần làm gì?",
+      "correctAnswer": "mặc áo",
+      "options": ["mặc áo", "đắp chăn", "đi ngủ", "rửa bát"],
+      "pronunciation": "mặc áo"
+    }
+  ],
+  "hard": [
+    {
+      "id": "vn-hard-1",
+      "word": "bác sĩ",
+      "emoji": "🩺",
+      "questionText": "Ai khám bệnh cho mọi người?",
+      "correctAnswer": "bác sĩ",
+      "options": ["bác sĩ", "đầu bếp", "họa sĩ", "ca sĩ"],
+      "pronunciation": "bác sĩ"
+    },
+    {
+      "id": "vn-hard-2",
+      "word": "giáo viên",
+      "emoji": "👩‍🏫",
+      "questionText": "Ai dạy con ở trường?",
+      "correctAnswer": "giáo viên",
+      "options": ["giáo viên", "phi công", "công an", "thợ xây"],
+      "pronunciation": "giáo viên"
+    },
+    {
+      "id": "vn-hard-3",
+      "word": "rừng",
+      "emoji": "🌳",
+      "questionText": "Nơi có nhiều cây xanh gọi là gì?",
+      "correctAnswer": "rừng",
+      "options": ["rừng", "biển", "trường", "siêu thị"],
+      "pronunciation": "rừng"
+    },
+    {
+      "id": "vn-hard-4",
+      "word": "biển",
+      "emoji": "🌊",
+      "questionText": "Nơi có nhiều nước mặn gọi là gì?",
+      "correctAnswer": "biển",
+      "options": ["hồ", "suối", "biển", "ao"],
+      "pronunciation": "biển"
+    },
+    {
+      "id": "vn-hard-5",
+      "word": "vui vẻ",
+      "emoji": "😄",
+      "questionText": "Khi được tặng quà con cảm thấy thế nào?",
+      "correctAnswer": "vui vẻ",
+      "options": ["buồn", "vui vẻ", "mệt", "đói"],
+      "pronunciation": "vui vẻ"
+    },
+    {
+      "id": "vn-hard-6",
+      "word": "buồn",
+      "emoji": "😢",
+      "questionText": "Khi làm mất đồ chơi con thấy thế nào?",
+      "correctAnswer": "buồn",
+      "options": ["vui", "buồn", "ngon", "ấm"],
+      "pronunciation": "buồn"
+    },
+    {
+      "id": "vn-hard-7",
+      "word": "bệnh viện",
+      "emoji": "🏥",
+      "questionText": "Nơi mọi người đến khi bị ốm là đâu?",
+      "correctAnswer": "bệnh viện",
+      "options": ["bệnh viện", "rạp phim", "công viên", "thư viện"],
+      "pronunciation": "bệnh viện"
+    },
+    {
+      "id": "vn-hard-8",
+      "word": "thư viện",
+      "emoji": "📚",
+      "questionText": "Nơi có rất nhiều sách để đọc là đâu?",
+      "correctAnswer": "thư viện",
+      "options": ["siêu thị", "thư viện", "nhà ga", "sân bóng"],
+      "pronunciation": "thư viện"
+    },
+    {
+      "id": "vn-hard-9",
+      "word": "phi công",
+      "emoji": "✈️",
+      "questionText": "Ai lái máy bay?",
+      "correctAnswer": "phi công",
+      "options": ["phi công", "lái tàu", "đầu bếp", "nông dân"],
+      "pronunciation": "phi công"
+    },
+    {
+      "id": "vn-hard-10",
+      "word": "công an",
+      "emoji": "👮",
+      "questionText": "Ai giúp giữ an toàn giao thông?",
+      "correctAnswer": "công an",
+      "options": ["công an", "bác sĩ", "họa sĩ", "diễn viên"],
+      "pronunciation": "công an"
+    }
+  ]
+}
+

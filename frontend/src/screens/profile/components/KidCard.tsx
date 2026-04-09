@@ -1,18 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Box, RText } from '@/components/ui-kit';
-import { Kid } from '@/types';
+import { Kid, StarRecord } from '@/types';
 import { playButton } from '@/services/Sfx';
 
 type Props = {
     kid: Kid;
     onAddStar?: (kidId: string) => void;
+    onOpenHistory?: (kidId: string) => void;
+    onUpdateStarRecord?: (kidId: string, starId: string, updates: Pick<StarRecord, 'reason' | 'count'>) => void;
+    onDeleteStarRecord?: (kidId: string, starId: string) => void;
 };
-const KidCard: React.FC<Props> = ({ kid, onAddStar }) => {
-    const total = kid.stars.reduce((sum, s) => sum + (s.count || 0), 0);
-    const lastReward = kid.stars.length
-        ? `Last reward ${new Date(kid.stars[kid.stars.length - 1].timestamp).toLocaleDateString()}`
+const KidCard: React.FC<Props> = ({ kid, onAddStar, onOpenHistory }) => {
+    const starsList = Array.isArray(kid.stars) ? kid.stars : [];
+    const total = starsList.reduce((sum, s) => sum + (s.count || 0), 0);
+    const lastReward = starsList.length
+        ? `Last reward ${new Date(starsList[starsList.length - 1].timestamp).toLocaleDateString()}`
         : 'Start their journey!';
 
     return (
@@ -25,40 +29,48 @@ const KidCard: React.FC<Props> = ({ kid, onAddStar }) => {
                     end={{ x: 0, y: 1 }}
                     style={styles.card}
                 >
-                    <Box>
-                        <Box flexDirection="row" justifyContent="space-between" alignItems="flex-start" marginBottom="4x">
-                            <Box flexDirection="row" alignItems="center" justifyContent="center">
-                                <View style={styles.avatar}>
-                                    <RText type="h3">{kid.avatar}</RText>
-                                </View>
-                                <View style={styles.nameBlock}>
-                                    <RText type="h5" fontWeight="bold" style={styles.nameText} numberOfLines={1}>
-                                        {kid.name}
-                                    </RText>
-                                    <RText type="l3" style={styles.subtitle} fontWeight="bold" numberOfLines={2}>
-                                        {lastReward}
-                                    </RText>
+                    <Pressable
+                        onPress={() => {
+                            playButton();
+                            onOpenHistory?.(kid.id);
+                        }}
+                        style={({ pressed }) => [pressed && styles.cardPressed]}
+                    >
+                        <Box>
+                            <Box flexDirection="row" justifyContent="space-between" alignItems="flex-start" marginBottom="4x">
+                                <Box flexDirection="row" alignItems="center" justifyContent="center">
+                                    <View style={styles.avatar}>
+                                        <RText type="h3">{kid.avatar}</RText>
+                                    </View>
+                                    <View style={styles.nameBlock}>
+                                        <RText type="h5" fontWeight="bold" style={styles.nameText} numberOfLines={1}>
+                                            {kid.name}
+                                        </RText>
+                                        <RText type="l3" style={styles.subtitle} fontWeight="bold" numberOfLines={2}>
+                                            {lastReward}
+                                        </RText>
+                                    </View>
+                                </Box>
+                                <View style={styles.stats}>
+                                    <RText type="l2" fontWeight="bold" color="black">{total}</RText>
+                                    <RText type="l2" style={styles.star}>⭐️</RText>
                                 </View>
                             </Box>
-                            <View style={styles.stats}>
-                                <RText type="l2" fontWeight="bold" color="black">{total}</RText>
-                                <RText type="l2" style={styles.star}>⭐️</RText>
-                            </View>
                         </Box>
-                        <Pressable
-                            onPress={() => {
-                                playButton();
-                                onAddStar?.(kid.id);
-                            }}
-                            style={({ pressed }) => [
-                                styles.addButton,
-                                pressed && styles.pressed,
-                            ]}
-                        >
-                            <RText style={styles.plus}>＋</RText>
-                            <RText style={styles.addText}>Add Star</RText>
-                        </Pressable>
-                    </Box>
+                    </Pressable>
+                    <Pressable
+                        onPress={() => {
+                            playButton();
+                            onAddStar?.(kid.id);
+                        }}
+                        style={({ pressed }) => [
+                            styles.addButton,
+                            pressed && styles.pressed,
+                        ]}
+                    >
+                        <RText style={styles.plus}>＋</RText>
+                        <RText style={styles.addText}>Add Star</RText>
+                    </Pressable>
                 </LinearGradient>
             </View>
         </View>
@@ -85,6 +97,9 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         paddingHorizontal: 16,
         overflow: 'hidden',
+    },
+    cardPressed: {
+        opacity: 0.92,
     },
     cardInner: {
         backgroundColor: 'rgba(255,255,255,0.85)',

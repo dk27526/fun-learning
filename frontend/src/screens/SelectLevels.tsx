@@ -43,7 +43,14 @@ const SelectLevels = () => {
         resizeMode="cover"
         style={styles.background}
       />
-      <GameTopOverlay top={insets.top + 8} onBack={() => navigate('Home')} backButton title={`Chọn cấp độ`} readingText={`Chọn cấp độ`} />
+      <GameTopOverlay
+        top={insets.top + 8}
+        onBack={() => navigate('Home')}
+        backButton
+        title={`Chọn cấp độ`}
+        readingVoice={true}
+        readingText={`Chọn cấp độ`}
+      />
       <Box padding="4x" gap="4x" style={styles.content}>
         <Space size="20x" />
         {levels.length === 0 ? (

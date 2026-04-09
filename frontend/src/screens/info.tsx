@@ -19,10 +19,20 @@ const SCREENS = {
     title: 'Select Levels',
     path: '/select-levels',
   },
+  KidScores: {
+    name: 'KidScores',
+    title: 'Scores',
+    path: '/kid-scores',
+  },
   StarJar: {
     name: 'StarJar',
     title: 'Star Jar',
     path: '/star-jar',
+  },
+  Game: {
+    name: 'Game',
+    title: 'Game',
+    path: '/game',
   },
 }
 

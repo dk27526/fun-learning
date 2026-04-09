@@ -1,8 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SvgChild, SvgHome2, SvgStar } from '@/assets/svg';
 import SCREENS from '@/screens/info';
-import { useConfigColors } from '@/components';
-import { useTranslation } from '@/i18n/context';
 import { Animated, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Home, StarJar } from '@/screens';
 import { playButton } from '@/services/Sfx';
@@ -11,40 +9,50 @@ import { clearSelectedKidId, createKid, deleteKid, getSelectedKidId, loadKids, s
 import { Kid } from '@/types';
 import { Box, Button, RText, Space } from '@/components/ui-kit';
 import { useFocusEffect } from '@react-navigation/native';
-import ProfileManagerModal from '@/screens/profile/components/ProfileManagerModal';
 import MathModal from '@/screens/profile/components/MathModal';
-import { Octicons } from '@expo/vector-icons';
+import CreateAccountModal from '@/screens/profile/components/CreateAccountModal';
+import { Ionicons, Octicons } from '@expo/vector-icons';
 
+
+export type MathIntent = 'add' | { deleteId: string };
 
 const BottomTabNavigation = () => {
-  const colors = useConfigColors();
-  const { t } = useTranslation();
   const { navigate } = useNavFunc();
-  const [selectedKid, setSelectedKid] = React.useState<Kid | null>(null);
-  const [kids, setKids] = React.useState<Kid[]>([]);
-  const [childPickerVisible, setChildPickerVisible] = React.useState(false);
-  const [profileManagerVisible, setProfileManagerVisible] = React.useState(false);
-  const [mathModalVisible, setMathModalVisible] = React.useState(false);
+  const [selectedKid, setSelectedKid] = useState<Kid | null>(null);
+  const [kids, setKids] = useState<Kid[]>([]);
+  const [childPickerVisible, setChildPickerVisible] = useState(false);
+  const [createAccountVisible, setCreateAccountVisible] = useState(false);
+  const [mathModalVisible, setMathModalVisible] = useState(false);
+  const mathIntentRef = useRef<MathIntent | null>(null);
 
   const tabs = [
     { icon: SvgChild, screen: SCREENS.StarJar, component: StarJar, name: 'child' },
     { icon: SvgHome2, screen: SCREENS.Home, component: Home, name: 'home' },
     { icon: SvgStar, screen: SCREENS.StarJar, component: StarJar, name: 'star-jar' },
   ];
-  const scales = React.useRef(tabs.map(() => new Animated.Value(1))).current;
+  const scales = useRef(tabs.map(() => new Animated.Value(1))).current;
+  const kidsHydratedRef = useRef(false);
+  const loadEpochRef = useRef(0);
 
   useFocusEffect(
     React.useCallback(() => {
+      const epoch = ++loadEpochRef.current;
       const loadSelectedKid = async () => {
         const [kidsData, selectedKidId] = await Promise.all([loadKids(), getSelectedKidId()]);
+        if (epoch !== loadEpochRef.current) return;
+        kidsHydratedRef.current = true;
         setKids(kidsData);
         setSelectedKid(kidsData.find(k => k.id === selectedKidId) || null);
       };
       loadSelectedKid();
+      return () => {
+        loadEpochRef.current += 1;
+      };
     }, [])
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
+    if (!kidsHydratedRef.current) return;
     saveKids(kids);
   }, [kids]);
 
@@ -57,6 +65,39 @@ const BottomTabNavigation = () => {
       screen: SCREENS.Home.name,
       params: { selectedKidId: kid.id, selectedKidUpdatedAt: Date.now() },
     });
+  };
+
+  const openMathForAdd = () => {
+    playButton();
+    mathIntentRef.current = 'add';
+    setChildPickerVisible(false);
+    setMathModalVisible(true);
+  };
+
+  const handleMathSuccess = () => {
+    const intent = mathIntentRef.current;
+    setMathModalVisible(false);
+    if (intent === 'add') {
+      mathIntentRef.current = null;
+      setCreateAccountVisible(true);
+      return;
+    }
+    if (intent && typeof intent === 'object' && 'deleteId' in intent) {
+      mathIntentRef.current = null;
+      const id = intent.deleteId;
+      loadEpochRef.current += 1;
+      kidsHydratedRef.current = true;
+      setKids(prev => deleteKid(prev, id));
+      if (selectedKid?.id === id) {
+        setSelectedKid(null);
+        clearSelectedKidId();
+      }
+    }
+  };
+
+  const handleMathClose = () => {
+    setMathModalVisible(false);
+    mathIntentRef.current = null;
   };
 
   return (
@@ -96,64 +137,78 @@ const BottomTabNavigation = () => {
             <RText type="h4" fontWeight="bold" color="black">Select Child</RText>
             <View style={styles.modalList}>
               {kids.length === 0 ? (
-                <View style={{alignItems: 'center'}}>
+                <View style={{ alignItems: 'center' }}>
                   <Box padding="5x" borderRadius="10x" backgroundColor="blue200">
                     <Octicons name="person-add" size={26} color="blue" />
                   </Box>
                   <Space size="3x" />
                   <RText type="l2" color="black" fontWeight="bold">No child profile yet</RText>
+                  <Space size="3x" />
+                  <Button
+                    title="Add kid"
+                    titleProps={{
+                      fontWeight: 'bold',
+                      color: 'white',
+                    }}
+                    backgroundColor="blue500"
+                    onPress={openMathForAdd}
+                  />
                 </View>
               ) : kids.map(kid => (
-                <Pressable
+                <View
                   key={kid.id}
                   style={[
                     styles.kidItem,
                     selectedKid?.id === kid.id && styles.kidItemSelected,
                   ]}
-                  onPress={() => handleSelectKid(kid)}
                 >
-                  <View style={[styles.kidAvatar, { backgroundColor: kid.color }]}>
-                    <RText type="l2">{kid.avatar}</RText>
-                  </View>
-                  <RText type="l2" fontWeight="bold" color="black">{kid.name}</RText>
-                </Pressable>
+                  <Pressable style={styles.kidItemMain} onPress={() => handleSelectKid(kid)}>
+                    <View style={[styles.kidAvatar, { backgroundColor: kid.color }]}>
+                      <RText type="l2">{kid.avatar}</RText>
+                    </View>
+                    <RText type="l2" fontWeight="bold" color="black">{kid.name}</RText>
+                  </Pressable>
+                  <Pressable
+                    style={styles.kidDelete}
+                    onPress={() => {
+                      playButton();
+                      mathIntentRef.current = { deleteId: kid.id };
+                      setMathModalVisible(true);
+                    }}
+                    hitSlop={8}
+                  >
+                    <Ionicons name="trash-outline" size={22} color="#ef4444" />
+                  </Pressable>
+                </View>
               ))}
-              <Button
-                title='Manage children'
-                titleProps={{
-                  fontWeight: 'bold',
-                  color: 'white',
-                }}
-                backgroundColor='blue500'
-                onPress={() => {
-                  playButton();
-                  setChildPickerVisible(false);
-                  setMathModalVisible(true);
-                }}
-              />
+              {kids.length > 0 ? (
+                <Button
+                  title="Add kid"
+                  titleProps={{
+                    fontWeight: 'bold',
+                    color: 'white',
+                  }}
+                  backgroundColor="blue500"
+                  onPress={openMathForAdd}
+                />
+              ) : null}
             </View>
           </Pressable>
         </Pressable>
       </Modal>
       <MathModal
         visible={mathModalVisible}
-        onClose={() => setMathModalVisible(false)}
-        onSuccess={() => {
-          setMathModalVisible(false);
-          setProfileManagerVisible(true);
-        }}
+        onClose={handleMathClose}
+        onSuccess={handleMathSuccess}
       />
-      <ProfileManagerModal
-        visible={profileManagerVisible}
-        onClose={() => setProfileManagerVisible(false)}
-        kids={kids}
-        onAddKid={(kid) => setKids(prev => createKid(prev, kid))}
-        onDeleteKid={(id) => {
-          setKids(prev => deleteKid(prev, id));
-          if (selectedKid?.id === id) {
-            setSelectedKid(null);
-            clearSelectedKidId();
-          }
+      <CreateAccountModal
+        visible={createAccountVisible}
+        onClose={() => setCreateAccountVisible(false)}
+        onSuccess={() => { }}
+        onCreate={(kid) => {
+          loadEpochRef.current += 1;
+          kidsHydratedRef.current = true;
+          setKids(prev => createKid(prev, kid));
         }}
       />
     </>
@@ -200,11 +255,26 @@ const styles = StyleSheet.create({
   kidItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    padding: 10,
+    gap: 6,
+    paddingVertical: 6,
+    paddingLeft: 10,
+    paddingRight: 6,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#e2e8f0',
+  },
+  kidItemMain: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 4,
+  },
+  kidDelete: {
+    padding: 10,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   kidItemSelected: {
     borderColor: '#10b981',

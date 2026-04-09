@@ -9,6 +9,10 @@ type Props = {
   onClose: () => void;
   onAdd: (reason: string, count: number) => void;
   kidName: string;
+  /** When opening for edit, pre-select preset or custom reason and count. */
+  initialReason?: string;
+  initialCount?: number;
+  variant?: 'add' | 'edit';
 };
 
 const PRESET_REASONS = [
@@ -22,18 +26,44 @@ const PRESET_REASONS = [
   'Listening 👂',
 ];
 
-const AddStarModal: React.FC<Props> = ({ visible, onClose, onAdd, kidName }) => {
+const AddStarModal: React.FC<Props> = ({
+  visible,
+  onClose,
+  onAdd,
+  kidName,
+  initialReason,
+  initialCount,
+  variant = 'add',
+}) => {
   const [reason, setReason] = useState('');
   const [customReason, setCustomReason] = useState('');
   const [count, setCount] = useState(1);
 
+  const maxCount = variant === 'edit' ? 99 : 10;
+
   useEffect(() => {
-    if (visible) {
+    if (!visible) return;
+    if (initialReason !== undefined || initialCount !== undefined) {
+      const raw = (initialReason ?? '').trim();
+      const presetHit = PRESET_REASONS.find((p) => p === raw);
+      if (presetHit) {
+        setReason(presetHit);
+        setCustomReason('');
+      } else if (raw) {
+        setReason('');
+        setCustomReason(raw);
+      } else {
+        setReason('');
+        setCustomReason('');
+      }
+      const n = initialCount ?? 1;
+      setCount(Math.min(maxCount, Math.max(1, Math.floor(Number(n)) || 1)));
+    } else {
       setReason('');
       setCustomReason('');
       setCount(1);
     }
-  }, [visible]);
+  }, [visible, initialReason, initialCount, maxCount]);
 
   const handleAdd = () => {
     const finalReason = customReason.trim() || reason || 'Good job!';
@@ -60,7 +90,7 @@ const AddStarModal: React.FC<Props> = ({ visible, onClose, onAdd, kidName }) => 
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <View style={styles.counterSection}>
               <RText type="l3" fontWeight="bold" color="gray" style={styles.sectionLabel}>
-                Stars to Add
+                {variant === 'edit' ? 'Number of stars' : 'Stars to Add'}
               </RText>
               <View style={styles.counterRow}>
                 <Pressable
@@ -78,7 +108,7 @@ const AddStarModal: React.FC<Props> = ({ visible, onClose, onAdd, kidName }) => 
                   </RText>
                 </View>
                 <Pressable
-                  onPress={() => { playButton(); setCount(Math.min(10, count + 1)); }}
+                  onPress={() => { playButton(); setCount(Math.min(maxCount, count + 1)); }}
                   style={({ pressed }) => [
                     styles.counterButton,
                     styles.counterButtonPrimary,
@@ -134,7 +164,7 @@ const AddStarModal: React.FC<Props> = ({ visible, onClose, onAdd, kidName }) => 
               ]}
             >
               <RText type="h6" fontWeight="bold" color="white">
-                Add Stars! ⭐️
+                {variant === 'edit' ? 'Save changes ⭐️' : 'Add Stars! ⭐️'}
               </RText>
             </Pressable>
           </ScrollView>

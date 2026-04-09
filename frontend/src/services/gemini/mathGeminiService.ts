@@ -13,7 +13,7 @@ const generateOptions = (correct: number): number[] => {
 
   // Try to find unique options close to the answer
   let safety = 0;
-  while (options.size < 3 && safety < 50) {
+  while (options.size < 4 && safety < 50) {
     safety++;
     const variance = getRandomInt(1, 4);
     const sign = Math.random() > 0.5 ? 1 : -1;
@@ -28,8 +28,8 @@ const generateOptions = (correct: number): number[] => {
     options.add(val);
   }
 
-  // If we still don't have 3, just fill with randoms
-  while (options.size < 3) {
+  // If we still don't have 4, just fill with randoms
+  while (options.size < 4) {
     let r = getRandomInt(0, 20);
     if (!options.has(r)) options.add(r);
   }

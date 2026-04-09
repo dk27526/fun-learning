@@ -9,3 +9,5 @@ export { default as CachedImage } from './CachedImage';
 export { default as LoginRequestBottomSheet } from './LoginRequestBottomSheet';
 export { Question } from './Question';
 export { Answer } from './Answer';
+export { StarsHarvest } from './game-display/StarsHarvest';
+export { default as NeonDefender } from './game-display/NeonDefender';

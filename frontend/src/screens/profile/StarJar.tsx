@@ -1,39 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, View, ImageBackground, Pressable, Animated, ScrollView, useWindowDimensions } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View, ImageBackground, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { ScreenContainer } from '@/components';
 import { Box, RText, Space } from '@/components/ui-kit';
 import { Kid, StarRecord } from '@/types';
-import { clearSelectedKidId, createKid, deleteKid, getSelectedKidId, loadKids, saveKids } from '@/services/ProfilesService';
+import { loadKids, saveKids } from '@/services/ProfilesService';
 import MathModal from './components/MathModal';
-import ProfileManagerModal from './components/ProfileManagerModal';
 import KidCard from './components/KidCard';
 import AddStarModal from './components/AddStarModal';
-import { Octicons, Ionicons } from '@expo/vector-icons';
+import StarHistoryModal from './components/StarHistoryModal';
+import { Octicons } from '@expo/vector-icons';
 import { playButton } from '@/services/Sfx';
 import BottomBar from '@/navigation/BottomBar';
 import { useFocusEffect } from '@react-navigation/native';
 
 const StarJar = () => {
+  const kidsHydratedRef = useRef(false);
   const [kids, setKids] = useState<Kid[]>([]);
-  const [name, setName] = useState('');
-  const [avatar, setAvatar] = useState('⭐️');
-  const [color, setColor] = useState('#60a5fa');
   const [mathModalVisible, setMathModalVisible] = useState(false);
-  const [profileManagerVisible, setProfileManagerVisible] = useState(false);
-  const [settingsScale] = useState(new Animated.Value(1));
+  const mathActionRef = useRef<null | { type: 'addStar' | 'history'; kidId: string }>(null);
   const { width } = useWindowDimensions();
   const isWide = width >= 768;
   const [addStarState, setAddStarState] = useState<{ isOpen: boolean; kidId: string | null }>({ isOpen: false, kidId: null });
-  const [pendingAction, setPendingAction] = useState<
-    | { type: 'create'; payload: { name: string; avatar: string; color: string } }
-    | { type: 'delete'; payload: { id: string } }
-    | { type: 'settings' }
-    | null
-  >(null);
+  const [historyState, setHistoryState] = useState<{ isOpen: boolean; kidId: string | null }>({ isOpen: false, kidId: null });
+
   useEffect(() => {
     let mounted = true;
     loadKids().then(data => {
-      if (mounted) setKids(Array.isArray(data) ? data : []);
+      if (mounted) {
+        kidsHydratedRef.current = true;
+        setKids(Array.isArray(data) ? (data.filter(Boolean) as Kid[]) : []);
+      }
     });
     return () => {
       mounted = false;
@@ -44,7 +40,10 @@ const StarJar = () => {
     React.useCallback(() => {
       let active = true;
       loadKids().then(data => {
-        if (active) setKids(Array.isArray(data) ? data : []);
+        if (active) {
+          kidsHydratedRef.current = true;
+          setKids(Array.isArray(data) ? (data.filter(Boolean) as Kid[]) : []);
+        }
       });
       return () => {
         active = false;
@@ -53,9 +52,11 @@ const StarJar = () => {
   );
 
   useEffect(() => {
+    if (!kidsHydratedRef.current) return;
     saveKids(kids);
   }, [kids]);
 
+  // NOTE: Avoid touching kids[0] directly; storage can contain empty/invalid entries.
   const handleAddStar = (reason: string, count: number) => {
     if (!addStarState.kidId) return;
     const newStar: StarRecord = {
@@ -66,78 +67,139 @@ const StarJar = () => {
     };
     setKids(prev => prev.map(kid => {
       if (kid.id === addStarState.kidId) {
-        return { ...kid, stars: [...kid.stars, newStar] };
+        const list = Array.isArray(kid.stars) ? kid.stars : [];
+        return { ...kid, stars: [...list, newStar] };
       }
       return kid;
     }));
   };
 
-  return (
-    <ScreenContainer>
-      <ImageBackground
-        source={require('@/assets/png/bg.png')}
-        resizeMode="cover"
-        style={styles.background}
-      />
-      <AddStarModal
-        visible={addStarState.isOpen}
-        onClose={() => setAddStarState({ isOpen: false, kidId: null })}
-        onAdd={handleAddStar}
-        kidName={kids.find(k => k.id === addStarState.kidId)?.name || ''}
-      />
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.contentContainer}>
-          {/* Navbar */}
-          <Box flexDirection="row" alignItems="center" justifyContent="space-between">
-            <Pressable
-              onPress={() => playButton()}
-              style={styles.logoButton}
-            >
-              <RText type="h4">⭐️</RText>
-              <RText type="h4" fontWeight="bold" color="black">
-                StarJar
-              </RText>
-            </Pressable>
-          </Box>
+  const handleUpdateStarRecord = (kidId: string, starId: string, updates: Pick<StarRecord, 'reason' | 'count'>) => {
+    setKids(prev => prev.map(k => {
+      if (k.id !== kidId) return k;
+      const list = Array.isArray(k.stars) ? k.stars : [];
+      return {
+        ...k,
+        stars: list.map(s => (s.id === starId ? { ...s, ...updates } : s)),
+      };
+    }));
+  };
 
-          <Box gap="2x">
-            <RText type="l1" fontWeight="bold" color="black">
-              Who's being awesome?
-            </RText>
-            {kids.length === 0 ? (
-              <Box alignItems="center" padding="4x" backgroundColor='white' borderWidth={2} borderColor='gray100' paddingVertical='8x'>
-                <Box padding="5x" borderRadius="10x" backgroundColor="blue200">
-                  <Octicons name="person-add" size={26} color="blue" />
+  const handleDeleteStarRecord = (kidId: string, starId: string) => {
+    setKids(prev => prev.map(k => {
+      if (k.id !== kidId) return k;
+      const list = Array.isArray(k.stars) ? k.stars : [];
+      return { ...k, stars: list.filter(s => s.id !== starId) };
+    }));
+  };
+
+  const openMathThen = (action: { type: 'addStar' | 'history'; kidId: string }) => {
+    playButton();
+    mathActionRef.current = action;
+    setMathModalVisible(true);
+  };
+
+  const handleMathSuccess = () => {
+    const action = mathActionRef.current;
+    if (!action) return;
+    mathActionRef.current = null;
+    if (action.type === 'addStar') {
+      setAddStarState({ isOpen: true, kidId: action.kidId });
+      return;
+    }
+    if (action.type === 'history') {
+      setHistoryState({ isOpen: true, kidId: action.kidId });
+    }
+  };
+
+  const handleMathClose = () => {
+    setMathModalVisible(false);
+    mathActionRef.current = null;
+  };
+
+  return (
+    <>
+      <ScreenContainer>
+        <ImageBackground
+          source={require('@/assets/png/bg.png')}
+          resizeMode="cover"
+          style={styles.background}
+        />
+        <AddStarModal
+          visible={addStarState.isOpen}
+          onClose={() => setAddStarState({ isOpen: false, kidId: null })}
+          onAdd={handleAddStar}
+          kidName={kids.find(k => k.id === addStarState.kidId)?.name || ''}
+        />
+        <StarHistoryModal
+          visible={historyState.isOpen}
+          onClose={() => setHistoryState({ isOpen: false, kidId: null })}
+          kid={kids.find(k => k.id === historyState.kidId) || null}
+          onUpdateStarRecord={handleUpdateStarRecord}
+          onDeleteStarRecord={handleDeleteStarRecord}
+        />
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <View style={styles.contentContainer}>
+            {/* Navbar */}
+            <Box flexDirection="row" alignItems="center" justifyContent="space-between">
+              <Pressable
+                onPress={() => playButton()}
+                style={styles.logoButton}
+              >
+                <RText type="h4">⭐️</RText>
+                <RText type="h4" fontWeight="bold" color="black">
+                  StarJar
+                </RText>
+              </Pressable>
+            </Box>
+
+            <Box gap="2x">
+              <RText type="l1" fontWeight="bold" color="black">
+                Who's being awesome?
+              </RText>
+              {kids.length === 0 ? (
+                <Box alignItems="center" padding="4x" backgroundColor='white' borderWidth={2} borderColor='gray100' paddingVertical='8x'>
+                  <Box padding="5x" borderRadius="10x" backgroundColor="blue200">
+                    <Octicons name="person-add" size={26} color="blue" />
+                  </Box>
+                  <Space size="3x" />
+                  <RText type="l1" color="black" fontWeight="bold">
+                    No kid yet?
+                  </RText>
+                  <Space size="1x" />
+                  <RText type="l2" color="gray">
+                    Ask your parent to set up a profile in settings!
+                  </RText>
+                  <Space size="6x" />
                 </Box>
-                <Space size="3x" />
-                <RText type="l1" color="black" fontWeight="bold">
-                  No kid yet?
-                </RText>
-                <Space size="1x" />
-                <RText type="l2" color="gray">
-                  Ask your parent to set up a profile in settings!
-                </RText>
-                <Space size="6x" />
-              </Box>
-            ) : (
-              <View style={[styles.cardsGrid, isWide && styles.cardsGridWide]}>
-                {kids.map(kid => (
-                <View key={kid.id} style={[styles.cardWrap, isWide && styles.cardWrapWide]}>
-                    <KidCard
-                      kid={kid}
-                      onAddStar={(kidId) => setAddStarState({ isOpen: true, kidId })}
-                    />
-                    <Space size="3x" />
-                  </View>
-                ))}
-              </View>
-            )}
-          </Box>
-          <Space size="3x" />
-        </View>
-      </ScrollView>
-      <BottomBar />
-    </ScreenContainer>
+              ) : (
+                <View style={[styles.cardsGrid, isWide && styles.cardsGridWide]}>
+                  {kids.map(kid => (
+                    <View key={kid.id} style={[styles.cardWrap, isWide && styles.cardWrapWide]}>
+                      <KidCard
+                        kid={kid}
+                        onOpenHistory={(kidId) => openMathThen({ type: 'history', kidId })}
+                        onAddStar={(kidId) => openMathThen({ type: 'addStar', kidId })}
+                        onUpdateStarRecord={handleUpdateStarRecord}
+                        onDeleteStarRecord={handleDeleteStarRecord}
+                      />
+                      <Space size="3x" />
+                    </View>
+                  ))}
+                </View>
+              )}
+            </Box>
+            <Space size="3x" />
+          </View>
+        </ScrollView>
+        <BottomBar />
+      </ScreenContainer>
+      <MathModal
+        visible={mathModalVisible}
+        onClose={handleMathClose}
+        onSuccess={handleMathSuccess}
+      />
+    </>
   );
 };
 

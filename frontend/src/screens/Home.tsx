@@ -66,30 +66,23 @@ const SUBJECTS: LevelConfig[] = [
   {
     id: 'Math',
     label: 'Math',
-    description: 'Toán',
+    description: 'Toán 🧮',
     subject: 'Math',
-    color: '#34d399' // emerald-400
+    color: '#34d399'
   },
   {
     id: 'Vietnamese',
     label: 'Vietnamese',
-    description: 'Tiếng Việt',
+    description: 'Tiếng Việt 🇻🇳',
     subject: 'Vietnamese',
-    color: '#65ea65'
+    color: '#FF6961'
   },
-  // {
-  //   id: MathLevel.MIXED,
-  //   label: 'Level 4',
-  //   description: 'Plus and Minus ➕➖',
-  //   subject: 'Math',
-  //   color: '#fb923c' // orange-400
-  // },
   {
     id: 'English',
     label: 'English',
-    description: 'Tiếng Anh',
+    description: 'Tiếng Anh 🇬🇧',
     subject: 'English',
-    color: '#65ea65'
+    color: '#60a5fa'
   },
 ];
 
@@ -208,7 +201,7 @@ const Home = () => {
 
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {selectedKid && (
-            <View style={[styles.selectedKidCard, { backgroundColor: selectedKid.color }]}>
+            <Pressable onPress={() => navigate('KidScores')} style={[styles.selectedKidCard, { backgroundColor: selectedKid.color }]}>
               <Box flexDirection="row" alignItems="center" justifyContent="space-between">
                 <Box flexDirection="row" alignItems="center" gap="2x">
                   <Box style={[styles.selectedKidAvatar, { backgroundColor: selectedKid.color }]}>
@@ -229,7 +222,7 @@ const Home = () => {
                   </RText>
                 </View>
               </Box>
-            </View>
+            </Pressable>
           )}
           <Box flex={1} padding="4x" style={[styles.contentContainer, { zIndex: 1 }]}>
             <Box paddingVertical="4x">

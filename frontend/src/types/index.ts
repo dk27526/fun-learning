@@ -115,10 +115,20 @@ export interface StarRecord {
   count: number;
 }
 
+export interface KidScoreRecord {
+  id: string;
+  timestamp: number; // Date.now()
+  subject: 'Math' | 'Vietnamese';
+  level: string;
+  gameMode: 'neon' | 'stars';
+  totalScore: number;
+}
+
 export interface Kid {
   id: string;
   name: string;
   avatar: string; // Emoji
   color: string;
   stars: StarRecord[];
+  scores?: KidScoreRecord[];
 }

@@ -73,7 +73,7 @@ const GameModePicker = () => {
         </RText>
       </Animated.View>
       <Box flex={1} alignItems="center" justifyContent="center" padding="5x" gap="3x">
-        <Space size="4x" />
+        <Space size="2x" />
         <View style={styles.column}>
           <Animated.View style={[styles.col, { transform: [{ scale: neonScale }] }]}>
             <Box

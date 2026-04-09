@@ -9,6 +9,7 @@ interface AnswerProps {
   onPress: (value: string | number) => void;
   disabled: boolean;
   containerStyle?: any;
+  textStyle?: any;
 }
 
 export const Answer: React.FC<AnswerProps> = ({
@@ -18,6 +19,7 @@ export const Answer: React.FC<AnswerProps> = ({
   onPress,
   disabled,
   containerStyle,
+  textStyle,
 }) => {
 
   return (
@@ -26,9 +28,9 @@ export const Answer: React.FC<AnswerProps> = ({
       disabled={disabled}
       style={[
         styles.answerButton,
+        containerStyle,
         isCorrect && styles.answerButtonCorrect,
         isWrong && styles.answerButtonWrong,
-        containerStyle,
       ]}
     >
       <RText
@@ -40,6 +42,7 @@ export const Answer: React.FC<AnswerProps> = ({
         ellipsizeMode="tail"
         style={[
           styles.answerText,
+          textStyle,
           isCorrect && styles.answerTextCorrect,
           isWrong && styles.answerTextWrong,
         ]}
