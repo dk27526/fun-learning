@@ -2,7 +2,7 @@ import React from 'react';
 import { ImageBackground, Pressable, StyleSheet } from 'react-native';
 import { ScreenContainer } from '@/components';
 import { Box, RText, Space } from '@/components/ui-kit';
-import { MathLevel, VietnameseLevel } from '@/types';
+import { EnglishLevel, MathLevel, VietnameseLevel } from '@/types';
 import { useNavFunc } from '@/navigation/useNavFunc';
 import { playButton } from '@/services/Sfx';
 import BottomBar from '@/navigation/BottomBar';
@@ -15,18 +15,22 @@ type Params = {
   subject?: SubjectType;
 };
 
-const LEVELS_BY_SUBJECT: Record<SubjectType, { id: MathLevel | VietnameseLevel; label: string; description: string; color: string }[]> = {
+const LEVELS_BY_SUBJECT: Record<SubjectType, { id: MathLevel | VietnameseLevel | EnglishLevel; label: string; description: string; color: string }[]> = {
   Math: [
-    { id: MathLevel.COUNTING, label: 'Level 1', description: 'Counting Fun! 🍎', color: '#34d399' },
-    { id: MathLevel.ADD_10, label: 'Level 2', description: 'Adding up to 10 🖐️', color: '#60a5fa' },
-    { id: MathLevel.ADD_20, label: 'Level 3', description: 'Adding up to 20 🚀', color: '#a78bfa' },
+    { id: MathLevel.COUNTING, label: 'Level 1', description: 'Đếm số 🍎', color: '#34d399' },
+    { id: MathLevel.ADD_10, label: 'Level 2', description: 'Cộng tới 10 🖐️', color: '#60a5fa' },
+    { id: MathLevel.ADD_20, label: 'Level 3', description: 'Cộng tới 20 🚀', color: '#a78bfa' },
   ],
   Vietnamese: [
-    { id: VietnameseLevel.EASY, label: 'Level 1', description: 'Vietnamese - Easy ⭐️', color: '#65ea65' },
-    { id: VietnameseLevel.MEDIUM, label: 'Level 2', description: 'Vietnamese - Medium ⭐️⭐️', color: '#ffc950' },
-    { id: VietnameseLevel.HARD, label: 'Level 3', description: 'Vietnamese - Hard ⭐️⭐️⭐️', color: '#FF6961' },
+    { id: VietnameseLevel.EASY, label: 'Level 1', description: 'Bảng chữ cái', color: '#65ea65' },
+    { id: VietnameseLevel.MEDIUM, label: 'Level 2', description: 'Từ cơ bản', color: '#ffc950' },
+    { id: VietnameseLevel.HARD, label: 'Level 3', description: 'Điền từ còn thiếu', color: '#FF6961' },
   ],
-  English: [],
+  English: [
+    { id:EnglishLevel.EASY, label: 'Level 1', description: 'English - Easy ⭐️', color: '#65ea65' },
+    { id: EnglishLevel.MEDIUM, label: 'Level 2', description: 'English - Medium ⭐️⭐️', color: '#ffc950' },
+    { id: EnglishLevel.HARD, label: 'Level 3', description: 'English - Hard ⭐️⭐️⭐️', color: '#FF6961' },
+  ],
 };
 
 const SelectLevels = () => {

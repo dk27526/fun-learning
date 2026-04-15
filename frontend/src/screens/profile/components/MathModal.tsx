@@ -80,11 +80,12 @@ const MathModal: React.FC<Props> = ({ visible, onClose, onSuccess }) => {
           <View style={styles.lockIcon}>
             <Feather name="lock" size={24} color="#6267f1" />
           </View>
+          <Space size="1x" />
           <RText type="h6" fontWeight="bold" color="black" align="center">
-            Parents Only!
+            Cần quyền của bố mẹ để tiếp tục!
           </RText>
           <RText type="l2" color="gray" align="center">
-            Solve this to continue
+            Giải để tiếp tục
           </RText>
           <Space size="3x" />
           <Animated.View style={[styles.questionBox, { transform: [{ translateX: shakeAnim }] }]}>
@@ -96,7 +97,7 @@ const MathModal: React.FC<Props> = ({ visible, onClose, onSuccess }) => {
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder="Your answer"
+            placeholder="Câu trả lời của bạn"
             placeholderTextColor="#94a3b8"
             keyboardType="number-pad"
             style={styles.input}
@@ -116,7 +117,7 @@ const MathModal: React.FC<Props> = ({ visible, onClose, onSuccess }) => {
             alignItems="center"
           >
             <RText type="h6" fontWeight="bold" color="white">
-              Confirm
+              Xác nhận
             </RText>
           </Box>
         </Pressable>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Box, RText } from '@/components/ui-kit';
@@ -16,8 +16,8 @@ const KidCard: React.FC<Props> = ({ kid, onAddStar, onOpenHistory }) => {
     const starsList = Array.isArray(kid.stars) ? kid.stars : [];
     const total = starsList.reduce((sum, s) => sum + (s.count || 0), 0);
     const lastReward = starsList.length
-        ? `Last reward ${new Date(starsList[starsList.length - 1].timestamp).toLocaleDateString()}`
-        : 'Start their journey!';
+        ? `Lần thưởng gần nhất: ${new Date(starsList[starsList.length - 1].timestamp).toLocaleDateString()}`
+        : 'Bắt đầu hành trình của bé nào!';
 
     return (
         <View style={styles.shadowWrapper}>
@@ -69,7 +69,7 @@ const KidCard: React.FC<Props> = ({ kid, onAddStar, onOpenHistory }) => {
                         ]}
                     >
                         <RText style={styles.plus}>＋</RText>
-                        <RText style={styles.addText}>Add Star</RText>
+                        <RText style={styles.addText}>Thưởng sao</RText>
                     </Pressable>
                 </LinearGradient>
             </View>

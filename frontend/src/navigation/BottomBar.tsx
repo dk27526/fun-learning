@@ -134,7 +134,7 @@ const BottomTabNavigation = () => {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setChildPickerVisible(false)}>
           <Pressable style={styles.modalCard} onPress={() => { }}>
-            <RText type="h4" fontWeight="bold" color="black">Select Child</RText>
+            <RText type="h4" fontWeight="bold" color="black">Ai đã sẵn sàng để học nào?</RText>
             <View style={styles.modalList}>
               {kids.length === 0 ? (
                 <View style={{ alignItems: 'center' }}>
@@ -142,10 +142,10 @@ const BottomTabNavigation = () => {
                     <Octicons name="person-add" size={26} color="blue" />
                   </Box>
                   <Space size="3x" />
-                  <RText type="l2" color="black" fontWeight="bold">No child profile yet</RText>
+                  <RText type="l2" color="black" fontWeight="bold">Chưa có hồ sơ của bé</RText>
                   <Space size="3x" />
                   <Button
-                    title="Add kid"
+                    title="Thêm hồ sơ"
                     titleProps={{
                       fontWeight: 'bold',
                       color: 'white',
@@ -183,7 +183,7 @@ const BottomTabNavigation = () => {
               ))}
               {kids.length > 0 ? (
                 <Button
-                  title="Add kid"
+                  title="Thêm hồ sơ"
                   titleProps={{
                     fontWeight: 'bold',
                     color: 'white',

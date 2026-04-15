@@ -45,7 +45,7 @@ const KidScores = () => {
         top={insets.top}
         onBack={() => navigate('Home')}
         backButton
-        title="Scores"
+        title="Bảng thành tích"
       />
       <ScrollView contentContainerStyle={styles.scroll}>
         <Box padding="4x" gap="3x">
@@ -79,12 +79,12 @@ const KidScores = () => {
                       {kid.name}
                     </RText>
                     <RText type="l3" color="gray">
-                      {scores.length} games played
+                      {scores.length} bài học đã hoàn thành
                     </RText>
                   </Box>
                 </Box>
                 <Box alignItems="flex-end">
-                  <RText type="l3" color="gray">Total</RText>
+                  <RText type="l3" color="gray">Tổng điểm</RText>
                   <RText type="h3" fontWeight="bold" color="black">
                     {total}
                   </RText>
@@ -102,7 +102,7 @@ const KidScores = () => {
                 borderColor="borderPrimary"
               >
                 <RText type="l2" color="gray" align="center">
-                  No scores yet. Play a game to add one!
+                  Chưa có thành tích nào. Hãy học một bài nhé!
                 </RText>
               </Box>
             ) : (

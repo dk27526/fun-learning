@@ -1,66 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Animated, Pressable, ScrollView, ImageBackground, View } from 'react-native';
+import { StyleSheet, Animated, Pressable, ScrollView, ImageBackground } from 'react-native';
 import { ScreenContainer } from '@/components';
-import { Box, Col, RText, Space, useConfigColors } from '@/components/ui-kit';
-import { Kid, MathLevel, LevelConfig, VietnameseLevel } from '@/types';
+import { Box, RText, Space, useConfigColors } from '@/components/ui-kit';
+import { Kid, LevelConfig } from '@/types';
 import LocalStorage from '@/utils/LocalStorage';
 import { useNavFunc } from '@/navigation/useNavFunc';
 import { playButton } from '@/services/Sfx';
 import BottomBar from '@/navigation/BottomBar';
 import { getSelectedKidId, loadKids } from '@/services/ProfilesService';
 import { useFocusEffect } from '@react-navigation/native';
-
-const LEVELS: LevelConfig[] = [
-  {
-    id: MathLevel.COUNTING,
-    label: 'Level 1',
-    description: 'Counting Fun! 🍎',
-    subject: 'Math',
-    color: '#34d399' // emerald-400
-  },
-  {
-    id: MathLevel.ADD_10,
-    label: 'Level 2',
-    description: 'Adding up to 10 🖐️',
-    subject: 'Math',
-    color: '#60a5fa' // blue-400
-  },
-  {
-    id: MathLevel.ADD_20,
-    label: 'Level 3',
-    description: 'Adding up to 20 🚀',
-    subject: 'Math',
-    color: '#a78bfa' // purple-400
-  },
-  // {
-  //   id: MathLevel.MIXED,
-  //   label: 'Level 4',
-  //   description: 'Plus and Minus ➕➖',
-  //   subject: 'Math',
-  //   color: '#fb923c' // orange-400
-  // },
-  {
-    id: VietnameseLevel.EASY,
-    label: 'Level 1',
-    description: 'Vietnamese - Easy ⭐️',
-    subject: 'Vietnamese',
-    color: '#65ea65'
-  },
-  {
-    id: VietnameseLevel.MEDIUM,
-    label: 'Level 2',
-    description: 'Vietnamese - Medium ⭐️⭐️',
-    subject: 'Vietnamese',
-    color: '#ffc950'
-  },
-  {
-    id: VietnameseLevel.HARD,
-    label: 'Level 3',
-    description: 'Vietnamese - Hard ⭐️⭐️⭐️',
-    subject: 'Vietnamese',
-    color: '#FF6961'
-  },
-];
+import HomeSelectedKidCard from '@/screens/home/components/SelectedKidCard';
 
 const SUBJECTS: LevelConfig[] = [
   {
@@ -180,11 +129,6 @@ const Home = () => {
     outputRange: [0, -10],
   });
 
-  const handleLevelPress = (levelId: MathLevel | VietnameseLevel, subject: 'Math' | 'Vietnamese') => {
-    playButton();
-    navigate('GameModePicker', { level: levelId, subject: subject });
-  };
-
   const handleSubjectPress = (subjectId: string) => {
     playButton();
     navigate('SelectLevels', { subject: subjectId });
@@ -201,28 +145,7 @@ const Home = () => {
 
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {selectedKid && (
-            <Pressable onPress={() => navigate('KidScores')} style={[styles.selectedKidCard, { backgroundColor: selectedKid.color }]}>
-              <Box flexDirection="row" alignItems="center" justifyContent="space-between">
-                <Box flexDirection="row" alignItems="center" gap="2x">
-                  <Box style={[styles.selectedKidAvatar, { backgroundColor: selectedKid.color }]}>
-                    <RText type="h1">{selectedKid.avatar}</RText>
-                  </Box>
-                  <Col>
-                    <RText type="h5" fontWeight="bold" color="black">
-                      Xin chào {selectedKid.name}!
-                    </RText>
-                    <RText type="l4" fontWeight="medium" color="black">
-                      Bé đã sẵn sàng chưa nào?
-                    </RText>
-                  </Col>
-                </Box>
-                <View style={{ backgroundColor: 'white', padding: 10, borderRadius: 100 }}>
-                  <RText type="l2" fontWeight="bold" color="black">
-                    {selectedKid.stars.reduce((sum, s) => sum + (s.count || 0), 0)} ⭐
-                  </RText>
-                </View>
-              </Box>
-            </Pressable>
+            <HomeSelectedKidCard kid={selectedKid} onPress={() => navigate('KidScores')} />
           )}
           <Box flex={1} padding="4x" style={[styles.contentContainer, { zIndex: 1 }]}>
             <Box paddingVertical="4x">
@@ -310,36 +233,6 @@ const styles = StyleSheet.create({
   },
   title: {
     letterSpacing: -0.5,
-  },
-  selectedKidCard: {
-    // borderBottomLeftRadius: 25,
-    // borderBottomRightRadius: 25,
-    borderRadius: 25,
-    padding: 12,
-    paddingTop: 20,
-    position: 'absolute',
-    top: 20,
-    left: 20,
-    right: 20,
-    zIndex: 100,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  selectedKidLabel: {
-    color: '#64748b',
-    marginBottom: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  selectedKidAvatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   levelButton: {
     width: '100%',

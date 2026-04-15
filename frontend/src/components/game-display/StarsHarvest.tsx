@@ -95,18 +95,20 @@ const getStarBoxHTML = () => {
 
     if (diff > 0) {
       for (let i = 0; i < diff; i++) {
+        const STAR_RADIUS = 28;
+        const STAR_PADDING = STAR_RADIUS + 8;
         const star = Bodies.polygon(
-          Common.random(40, render.options.width - 40),
+          Common.random(STAR_PADDING, render.options.width - STAR_PADDING),
           -50,
           5,
-          20,
+          STAR_RADIUS,
           {
             restitution: 0.6,
             friction: 0.1,
             render: {
               fillStyle: '#fbbf24',
               strokeStyle: '#d97706',
-              lineWidth: 2,
+              lineWidth: 3,
             },
           }
         );

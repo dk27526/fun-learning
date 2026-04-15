@@ -10,6 +10,7 @@ export type VnQuizItem = {
   correctAnswer: string;
   options: string[];
   pronunciation?: string;
+  speakText?: string;
   difficulty: VnDifficulty;
 };
 

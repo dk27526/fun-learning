@@ -8,11 +8,12 @@ interface QuestionProps {
   question: QuestionType;
   onPlayAudio?: () => void;
   isSpeaking?: boolean;
+  audioOnly?: boolean;
 }
 
 
 
-export const Question: React.FC<QuestionProps> = ({ question, onPlayAudio, isSpeaking }) => {
+export const Question: React.FC<QuestionProps> = ({ question, onPlayAudio, isSpeaking, audioOnly }) => {
   const textLength = (question.text ?? '').trim().length;
   const visualLength = (question.visualPart ?? '').trim().length;
 
@@ -57,7 +58,19 @@ export const Question: React.FC<QuestionProps> = ({ question, onPlayAudio, isSpe
           {question.visualPart}
         </Text>
       )}
-      {question.text && (
+      {audioOnly && onPlayAudio ? (
+        <Box
+          onPress={onPlayAudio}
+          disablePressSound
+          padding="4x"
+          borderRadius="6x"
+          alignItems="center"
+          justifyContent="center"
+          backgroundColor={isSpeaking ? 'green300' : 'blue300'}
+        >
+          <Feather name={isSpeaking ? 'volume-2' : 'volume'} size={36} color={isSpeaking ? 'green' : 'blue'} />
+        </Box>
+      ) : question.text ? (
         <Box alignItems="center" width="100%" justifyContent="center">
           <Text
             style={[
@@ -73,6 +86,7 @@ export const Question: React.FC<QuestionProps> = ({ question, onPlayAudio, isSpe
           {onPlayAudio && (
             <Box
               onPress={onPlayAudio}
+              disablePressSound
               padding='2x'
               borderRadius='5x'
               alignItems='center'
@@ -83,7 +97,19 @@ export const Question: React.FC<QuestionProps> = ({ question, onPlayAudio, isSpe
             </Box>
           )}
         </Box>
-      )}
+      ) : onPlayAudio ? (
+        <Box
+          onPress={onPlayAudio}
+          disablePressSound
+          padding="4x"
+          borderRadius="6x"
+          alignItems="center"
+          justifyContent="center"
+          backgroundColor={isSpeaking ? 'green300' : 'blue300'}
+        >
+          <Feather name={isSpeaking ? 'volume-2' : 'volume'} size={36} color={isSpeaking ? 'green' : 'blue'} />
+        </Box>
+      ) : null}
     </Box>
   );
 };

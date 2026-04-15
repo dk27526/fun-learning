@@ -155,8 +155,9 @@ const StarJar = () => {
 
             <Box gap="2x">
               <RText type="l1" fontWeight="bold" color="black">
-                Who's being awesome?
+                Bé hôm nay đã ngoan chưa nhỉ?
               </RText>
+              <Space size="1x" />
               {kids.length === 0 ? (
                 <Box alignItems="center" padding="4x" backgroundColor='white' borderWidth={2} borderColor='gray100' paddingVertical='8x'>
                   <Box padding="5x" borderRadius="10x" backgroundColor="blue200">
@@ -164,11 +165,11 @@ const StarJar = () => {
                   </Box>
                   <Space size="3x" />
                   <RText type="l1" color="black" fontWeight="bold">
-                    No kid yet?
+                    Chưa có hồ sơ của bé
                   </RText>
                   <Space size="1x" />
                   <RText type="l2" color="gray">
-                    Ask your parent to set up a profile in settings!
+                    Hãy hỏi phụ huynh để thêm hồ sơ của bé nhé!
                   </RText>
                   <Space size="6x" />
                 </Box>

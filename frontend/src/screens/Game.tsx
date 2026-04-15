@@ -33,6 +33,7 @@ type VnQuestionItem = {
   correctAnswer: string;
   options: string[];
   pronunciation?: string;
+  speakText?: string;
 };
 
 const getVnDifficultyFromLevel = (level: GameLevel): 'easy' | 'medium' | 'hard' => {
@@ -244,7 +245,11 @@ const Game = () => {
   // Auto-play Vietnamese question audio when question changes
   useEffect(() => {
     if (subject !== 'Vietnamese') return;
-    const text = String(questions[currentIndex]?.questionText ?? '').trim();
+    const text = String(
+      questions[currentIndex]?.speakText ??
+        questions[currentIndex]?.questionText ??
+        ''
+    ).trim();
     if (!text) {
       setIsSpeaking(false);
       return;
@@ -332,9 +337,10 @@ const Game = () => {
       return { id: 'none', text: '', correctAnswer: 0, options: [] };
     }
     if (subject === 'Vietnamese') {
+      const difficulty = getVnDifficultyFromLevel(level);
       return {
         id: q.id ?? String(currentIndex),
-        text: q.questionText ?? '',
+        text: difficulty === 'easy' ? '' : (q.questionText ?? ''),
         visualPart: q.emoji ?? undefined,
         correctAnswer: 0,
         options: [],
@@ -384,6 +390,14 @@ const Game = () => {
         await saveKids(updated);
       })().catch(() => void 0);
     }
+    const getVictoryTitle = () => {
+      const pct = TOTAL_QUESTIONS ? score / TOTAL_QUESTIONS : 0;
+      if (pct >= 0.9) return 'Xuất sắc!';
+      if (pct >= 0.7) return 'Tuyệt vời!';
+      if (pct >= 0.5) return 'Rất tốt!';
+      if (pct >= 0.3) return 'Cố gắng hơn nhé 💪';
+      return 'Hãy cố gắng hơn nhé 💪';
+    };
     return (
       <ScreenContainer>
         <View style={styles.backgroundOverlay}>
@@ -396,8 +410,8 @@ const Game = () => {
             >
               🏆
             </Animated.Text>
-            <RText type="h3" fontWeight="bold" align="center" color="black">Great job!</RText>
-            <RText type="h4" align="center" color="black">Total score</RText>
+            <RText type="h3" fontWeight="bold" align="center" color="black">{getVictoryTitle()}</RText>
+            <RText type="h4" align="center" color="black">Tổng điểm</RText>
             <RText type="h1" align="center" fontWeight="bold" color="blue">{score * 10}</RText>
             <Space size="2x" />
             <Box
@@ -423,7 +437,9 @@ const Game = () => {
   };
 
   const textToSpeak =
-    questions[currentIndex]?.questionText ?? getDisplayQuestion().text;
+    questions[currentIndex]?.speakText ??
+    questions[currentIndex]?.questionText ??
+    getDisplayQuestion().text;
 
   const canSpeak =
     subject === 'Vietnamese' && Boolean(textToSpeak);
@@ -433,10 +449,13 @@ const Game = () => {
     : undefined;
   const progress = Math.min(currentIndex, TOTAL_QUESTIONS) / TOTAL_QUESTIONS;
 
+  const vnDifficulty = subject === 'Vietnamese' ? getVnDifficultyFromLevel(level) : null;
+  const vnAudioOnly = subject === 'Vietnamese' && vnDifficulty === 'easy';
+
   return (
     <ScreenContainer withSafeView={!isLandscape}>
       <View style={styles.backgroundOverlay} />
-      <GameTopOverlay top={insets.top + 8} score={score} starsCount onBack={handleBack} backButton title={params?.subject || 'Math'} />
+      <GameTopOverlay top={insets.top + 8} score={score} starsCount onBack={handleBack} backButton title={params?.subject === 'Vietnamese' ? 'Tiếng Việt' : 'Toán'} />
       <View style={[styles.progressWrap, { top: insets.top + 56 }]}>
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
@@ -489,6 +508,7 @@ const Game = () => {
                     question={getDisplayQuestion()}
                     isSpeaking={isSpeaking}
                     onPlayAudio={onSpeak}
+                    audioOnly={vnAudioOnly}
                   />
 
                   <Space size="1x" />
@@ -531,6 +551,7 @@ const Game = () => {
                 question={getDisplayQuestion()}
                 isSpeaking={isSpeaking}
                 onPlayAudio={onSpeak}
+                audioOnly={vnAudioOnly}
               />
               <Space size="4x" />
               <View style={[styles.answersGrid, { maxWidth: answersMaxWidth, alignSelf: 'center' }]}>
