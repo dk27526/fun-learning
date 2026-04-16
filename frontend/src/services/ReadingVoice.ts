@@ -68,3 +68,29 @@ export const speakVietnamese = async (
 export const stopSpeaking = () => {
   Speech.stop();
 };
+
+export const speakEnglish = async (
+  text: string,
+  options?: {
+    rate?: number;
+    pitch?: number;
+  },
+  callbacks?: SpeechCallbacks
+) => {
+  await Speech.stop();
+  const clean = sanitizeForSpeech(text);
+  if (!clean) {
+    console.warn('[ReadingVoice] Text empty after sanitizing.');
+    return;
+  }
+
+  await Speech.speak(clean, {
+    language: 'en-US',
+    rate: options?.rate ?? 0.9,
+    pitch: options?.pitch ?? 1.0,
+    onStart: callbacks?.onStart,
+    onDone: callbacks?.onDone,
+    onStopped: callbacks?.onStopped,
+    onError: callbacks?.onError,
+  });
+};

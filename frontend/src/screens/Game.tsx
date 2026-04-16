@@ -5,24 +5,25 @@ import { Box, Icon, RText, Space } from '@/components/ui-kit';
 import GameTopOverlay from '@/components/game/GameTopOverlay';
 import EncouragementText from '@/components/game/EncouragementText';
 import AnswersGrid from '@/components/game/AnswersGrid';
-import { MathLevel, Question as QuestionType, VietnameseLevel } from '@/types';
+import { EnglishLevel, MathLevel, Question as QuestionType, VietnameseLevel } from '@/types';
 // @ts-ignore
 import { fetchMathQuestions } from '@/services/gemini/mathGeminiService';
 import { useNavFunc } from '@/navigation/useNavFunc';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { speakVietnamese, stopSpeaking } from '@/services/ReadingVoice';
+import { speakEnglish, speakVietnamese, stopSpeaking } from '@/services/ReadingVoice';
 import { playCorrect, playWrong, playVictory, preloadSfx, stopSfx } from '@/services/Sfx';
 import vietnameseQuestions from '@/data/vietnamese-questions.json';
+import englishQuestions from '@/data/english-questions.json';
 import { addKidScore, getSelectedKidId, loadKids, saveKids } from '@/services/ProfilesService';
 import { KidScoreRecord } from '@/types';
 
 // Generic game level type - can be extended for different game types
-type GameLevel = MathLevel | VietnameseLevel | string;
+type GameLevel = MathLevel | VietnameseLevel | EnglishLevel | string;
 
 interface GameParams {
   level?: GameLevel;
   gameMode?: 'neon' | 'stars';
-  subject?: 'Math' | 'Vietnamese';
+  subject?: 'Math' | 'Vietnamese' | 'English';
 }
 
 type VnQuestionItem = {
@@ -36,7 +37,24 @@ type VnQuestionItem = {
   speakText?: string;
 };
 
+type EnQuestionItem = {
+  id: string;
+  word: string;
+  emoji: string;
+  questionText: string;
+  correctAnswer: string;
+  options: string[];
+  speakText?: string;
+};
+
 const getVnDifficultyFromLevel = (level: GameLevel): 'easy' | 'medium' | 'hard' => {
+  const key = String(level).toLowerCase();
+  if (key.includes('easy')) return 'easy';
+  if (key.includes('medium')) return 'medium';
+  return 'hard';
+};
+
+const getEnDifficultyFromLevel = (level: GameLevel): 'easy' | 'medium' | 'hard' => {
   const key = String(level).toLowerCase();
   if (key.includes('easy')) return 'easy';
   if (key.includes('medium')) return 'medium';
@@ -83,17 +101,21 @@ const Game = () => {
   const missedStarThisQuestionRef = useRef(false);
 
   const onPlayAudio = useCallback((text: string) => {
-    speakVietnamese(
-      text,
-      undefined,
-      {
-        onStart: () => setIsSpeaking(true),
-        onDone: () => setIsSpeaking(false),
-        onStopped: () => setIsSpeaking(false),
-        onError: () => setIsSpeaking(false),
-      }
-    );
-  }, []);
+    const callbacks = {
+      onStart: () => setIsSpeaking(true),
+      onDone: () => setIsSpeaking(false),
+      onStopped: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    };
+
+    if (subject === 'Vietnamese') {
+      speakVietnamese(text, undefined, callbacks);
+      return;
+    }
+    if (subject === 'English') {
+      speakEnglish(text, undefined, callbacks);
+    }
+  }, [subject]);
 
   const gamePanelSize = isLandscape
     ? Math.min(height * 0.62, width * 0.38, isTablet ? 420 : 340)
@@ -161,6 +183,10 @@ const Game = () => {
         } else if (subject === 'Vietnamese') {
           const difficulty = getVnDifficultyFromLevel(level);
           const bank = (vietnameseQuestions as Record<string, VnQuestionItem[]>)[difficulty] || [];
+          qs = pickRandomItems(bank, 10);
+        } else if (subject === 'English') {
+          const difficulty = getEnDifficultyFromLevel(level);
+          const bank = (englishQuestions as Record<string, EnQuestionItem[]>)[difficulty] || [];
           qs = pickRandomItems(bank, 10);
         }
       } catch {
@@ -244,7 +270,7 @@ const Game = () => {
 
   // Auto-play Vietnamese question audio when question changes
   useEffect(() => {
-    if (subject !== 'Vietnamese') return;
+    if (subject !== 'Vietnamese' && subject !== 'English') return;
     const text = String(
       questions[currentIndex]?.speakText ??
         questions[currentIndex]?.questionText ??
@@ -346,6 +372,16 @@ const Game = () => {
         options: [],
       };
     }
+    if (subject === 'English') {
+      const difficulty = getEnDifficultyFromLevel(level);
+      return {
+        id: q.id ?? String(currentIndex),
+        text: difficulty === 'easy' || difficulty === 'medium' ? '' : (q.questionText ?? ''),
+        visualPart: difficulty === 'medium' ? (q.emoji ?? undefined) : undefined,
+        correctAnswer: 0,
+        options: [],
+      };
+    }
     return q as QuestionType;
   };
 
@@ -442,7 +478,7 @@ const Game = () => {
     getDisplayQuestion().text;
 
   const canSpeak =
-    subject === 'Vietnamese' && Boolean(textToSpeak);
+    (subject === 'Vietnamese' || subject === 'English') && Boolean(textToSpeak);
 
   const onSpeak = canSpeak
     ? () => onPlayAudio(textToSpeak)
@@ -451,6 +487,8 @@ const Game = () => {
 
   const vnDifficulty = subject === 'Vietnamese' ? getVnDifficultyFromLevel(level) : null;
   const vnAudioOnly = subject === 'Vietnamese' && vnDifficulty === 'easy';
+  const enDifficulty = subject === 'English' ? getEnDifficultyFromLevel(level) : null;
+  const enAudioOnly = subject === 'English' && enDifficulty === 'easy';
 
   return (
     <ScreenContainer withSafeView={!isLandscape}>
@@ -508,7 +546,7 @@ const Game = () => {
                     question={getDisplayQuestion()}
                     isSpeaking={isSpeaking}
                     onPlayAudio={onSpeak}
-                    audioOnly={vnAudioOnly}
+                    audioOnly={vnAudioOnly || enAudioOnly}
                   />
 
                   <Space size="1x" />
@@ -551,7 +589,7 @@ const Game = () => {
                 question={getDisplayQuestion()}
                 isSpeaking={isSpeaking}
                 onPlayAudio={onSpeak}
-                audioOnly={vnAudioOnly}
+                audioOnly={vnAudioOnly || enAudioOnly}
               />
               <Space size="4x" />
               <View style={[styles.answersGrid, { maxWidth: answersMaxWidth, alignSelf: 'center' }]}>

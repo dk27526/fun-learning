@@ -1,0 +1,39 @@
+{
+  "easy": [
+    { "id": "en-easy-1", "word": "a", "emoji": "", "questionText": "", "speakText": "a", "correctAnswer": "a", "options": ["a", "e", "i", "o"] },
+    { "id": "en-easy-2", "word": "b", "emoji": "", "questionText": "", "speakText": "b", "correctAnswer": "b", "options": ["b", "d", "p", "g"] },
+    { "id": "en-easy-3", "word": "c", "emoji": "", "questionText": "", "speakText": "c", "correctAnswer": "c", "options": ["c", "k", "s", "g"] },
+    { "id": "en-easy-4", "word": "d", "emoji": "", "questionText": "", "speakText": "d", "correctAnswer": "d", "options": ["d", "b", "p", "t"] },
+    { "id": "en-easy-5", "word": "e", "emoji": "", "questionText": "", "speakText": "e", "correctAnswer": "e", "options": ["e", "a", "i", "o"] },
+    { "id": "en-easy-6", "word": "f", "emoji": "", "questionText": "", "speakText": "f", "correctAnswer": "f", "options": ["f", "v", "p", "t"] },
+    { "id": "en-easy-7", "word": "g", "emoji": "", "questionText": "", "speakText": "g", "correctAnswer": "g", "options": ["g", "j", "q", "d"] },
+    { "id": "en-easy-8", "word": "h", "emoji": "", "questionText": "", "speakText": "h", "correctAnswer": "h", "options": ["h", "n", "m", "k"] },
+    { "id": "en-easy-9", "word": "i", "emoji": "", "questionText": "", "speakText": "i", "correctAnswer": "i", "options": ["i", "e", "a", "o"] },
+    { "id": "en-easy-10", "word": "o", "emoji": "", "questionText": "", "speakText": "o", "correctAnswer": "o", "options": ["o", "a", "e", "u"] }
+  ],
+  "medium": [
+    { "id": "en-medium-1", "word": "cat", "emoji": "🐱", "questionText": "", "speakText": "cat", "correctAnswer": "cat", "options": ["cat", "dog", "fish", "duck"] },
+    { "id": "en-medium-2", "word": "dog", "emoji": "🐶", "questionText": "", "speakText": "dog", "correctAnswer": "dog", "options": ["cat", "dog", "rabbit", "duck"] },
+    { "id": "en-medium-3", "word": "apple", "emoji": "🍎", "questionText": "", "speakText": "apple", "correctAnswer": "apple", "options": ["apple", "banana", "grape", "orange"] },
+    { "id": "en-medium-4", "word": "banana", "emoji": "🍌", "questionText": "", "speakText": "banana", "correctAnswer": "banana", "options": ["banana", "apple", "orange", "grape"] },
+    { "id": "en-medium-5", "word": "orange", "emoji": "🍊", "questionText": "", "speakText": "orange", "correctAnswer": "orange", "options": ["orange", "apple", "banana", "grape"] },
+    { "id": "en-medium-6", "word": "fish", "emoji": "🐟", "questionText": "", "speakText": "fish", "correctAnswer": "fish", "options": ["fish", "cat", "dog", "duck"] },
+    { "id": "en-medium-7", "word": "duck", "emoji": "🦆", "questionText": "", "speakText": "duck", "correctAnswer": "duck", "options": ["duck", "cat", "dog", "fish"] },
+    { "id": "en-medium-8", "word": "ball", "emoji": "⚽️", "questionText": "", "speakText": "ball", "correctAnswer": "ball", "options": ["ball", "book", "pen", "cup"] },
+    { "id": "en-medium-9", "word": "book", "emoji": "📚", "questionText": "", "speakText": "book", "correctAnswer": "book", "options": ["book", "ball", "cup", "pen"] },
+    { "id": "en-medium-10", "word": "cup", "emoji": "🥤", "questionText": "", "speakText": "cup", "correctAnswer": "cup", "options": ["cup", "book", "ball", "pen"] }
+  ],
+  "hard": [
+    { "id": "en-hard-1", "word": "cat", "emoji": "", "questionText": "c_t", "speakText": "cat", "correctAnswer": "a", "options": ["a", "e", "i", "o"] },
+    { "id": "en-hard-2", "word": "dog", "emoji": "", "questionText": "d_g", "speakText": "dog", "correctAnswer": "o", "options": ["a", "e", "i", "o"] },
+    { "id": "en-hard-3", "word": "fish", "emoji": "", "questionText": "f_sh", "speakText": "fish", "correctAnswer": "i", "options": ["a", "e", "i", "o"] },
+    { "id": "en-hard-4", "word": "duck", "emoji": "", "questionText": "d_ck", "speakText": "duck", "correctAnswer": "u", "options": ["a", "e", "i", "u"] },
+    { "id": "en-hard-5", "word": "ball", "emoji": "", "questionText": "b_ll", "speakText": "ball", "correctAnswer": "a", "options": ["a", "e", "i", "o"] },
+    { "id": "en-hard-6", "word": "book", "emoji": "", "questionText": "b_ok", "speakText": "book", "correctAnswer": "o", "options": ["a", "e", "i", "o"] },
+    { "id": "en-hard-7", "word": "cup", "emoji": "", "questionText": "c_p", "speakText": "cup", "correctAnswer": "u", "options": ["a", "e", "i", "u"] },
+    { "id": "en-hard-8", "word": "apple", "emoji": "", "questionText": "a_p_le", "speakText": "apple", "correctAnswer": "p", "options": ["p", "t", "b", "d"] },
+    { "id": "en-hard-9", "word": "orange", "emoji": "", "questionText": "o_an_e", "speakText": "orange", "correctAnswer": "r", "options": ["r", "m", "n", "l"] },
+    { "id": "en-hard-10", "word": "banana", "emoji": "", "questionText": "b_n_na", "speakText": "banana", "correctAnswer": "a", "options": ["a", "e", "i", "o"] }
+  ]
+}
+

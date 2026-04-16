@@ -3,20 +3,20 @@ import { Animated, ImageBackground, StyleSheet, View } from 'react-native';
 import { ScreenContainer } from '@/components';
 import { Box, RText, Space } from '@/components/ui-kit';
 import { useNavFunc } from '@/navigation/useNavFunc';
-import { MathLevel, VietnameseLevel } from '@/types';
+import { EnglishLevel, MathLevel, VietnameseLevel } from '@/types';
 import GameTopOverlay from '@/components/game/GameTopOverlay';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomBar from '@/navigation/BottomBar';
 
 type Params = {
-  level?: MathLevel | VietnameseLevel | string;
-  subject?: 'Math' | 'Vietnamese';
+  level?: MathLevel | VietnameseLevel | EnglishLevel | string;
+  subject?: 'Math' | 'Vietnamese' | 'English';
 };
 
 const GameModePicker = () => {
   const { route, navigate } = useNavFunc();
   const params = route.params as Params | undefined;
-  const level = params?.level as MathLevel | VietnameseLevel | undefined;
+  const level = params?.level as MathLevel | VietnameseLevel | EnglishLevel | undefined;
   const insets = useSafeAreaInsets();
 
   const go = (mode: 'neon' | 'stars') => {
