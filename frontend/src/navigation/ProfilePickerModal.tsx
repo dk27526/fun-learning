@@ -38,6 +38,13 @@ const ProfilePickerModal: React.FC<Props> = ({
   const kidsHydratedRef = useRef(false);
 
   useEffect(() => {
+    if (visible) return;
+    setMathModalVisible(false);
+    setCreateAccountVisible(false);
+    mathIntentRef.current = null;
+  }, [visible]);
+
+  useEffect(() => {
     if (!visible) return;
     let active = true;
     (async () => {
@@ -58,18 +65,21 @@ const ProfilePickerModal: React.FC<Props> = ({
     saveKids(kids);
   }, [kids]);
 
+  const notifyKidsUpdated = (nextKids: Kid[], nextSelected: Kid | null) => {
+    queueMicrotask(() => onKidsUpdated?.(nextKids, nextSelected));
+  };
+
   const handleSelectKid = async (kid: Kid) => {
     playButton();
     await setSelectedKidId(kid.id);
     setSelectedKid(kid);
-    onKidsUpdated?.(kids, kid);
+    notifyKidsUpdated(kids, kid);
     onClose();
   };
 
-  const openMathForAdd = () => {
+  const openMathGate = (intent: MathIntent) => {
     playButton();
-    mathIntentRef.current = 'add';
-    onClose();
+    mathIntentRef.current = intent;
     setMathModalVisible(true);
   };
 
@@ -84,16 +94,17 @@ const ProfilePickerModal: React.FC<Props> = ({
     if (intent && typeof intent === 'object' && 'deleteId' in intent) {
       mathIntentRef.current = null;
       const id = intent.deleteId;
+      const next = deleteKid(kids, id);
+      const clearedSelection = selectedKid?.id === id;
       kidsHydratedRef.current = true;
-      setKids((prev) => {
-        const next = deleteKid(prev, id);
-        if (selectedKid?.id === id) {
-          setSelectedKid(null);
-          clearSelectedKidId();
-          onKidsUpdated?.(next, null);
-        }
-        return next;
-      });
+      setKids(next);
+      if (clearedSelection) {
+        setSelectedKid(null);
+        void clearSelectedKidId();
+        notifyKidsUpdated(next, null);
+      } else {
+        notifyKidsUpdated(next, selectedKid);
+      }
       deleteGameResultsByKidId(id).catch(() => void 0);
     }
   };
@@ -103,11 +114,18 @@ const ProfilePickerModal: React.FC<Props> = ({
     mathIntentRef.current = null;
   };
 
+  const pickerBodyVisible = visible && !mathModalVisible && !createAccountVisible;
+
   return (
     <>
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Modal
+        visible={pickerBodyVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={onClose}
+      >
         <Pressable style={styles.modalBackdrop} onPress={onClose}>
-          <Pressable style={styles.modalCard} onPress={() => {}}>
+          <View style={styles.modalCard}>
             <RText type="h4" fontWeight="bold" color="black">
               Ai đã sẵn sàng để học nào?
             </RText>
@@ -126,7 +144,7 @@ const ProfilePickerModal: React.FC<Props> = ({
                     title="Thêm hồ sơ"
                     titleProps={{ fontWeight: 'bold', color: 'white' }}
                     backgroundColor="blue500"
-                    onPress={openMathForAdd}
+                    onPress={() => openMathGate('add')}
                   />
                 </View>
               ) : (
@@ -145,10 +163,9 @@ const ProfilePickerModal: React.FC<Props> = ({
                     </Pressable>
                     <Pressable
                       style={styles.kidDelete}
-                      onPress={() => {
-                        playButton();
-                        mathIntentRef.current = { deleteId: kid.id };
-                        setMathModalVisible(true);
+                      onPress={(e) => {
+                        e.stopPropagation?.();
+                        openMathGate({ deleteId: kid.id });
                       }}
                       hitSlop={8}
                     >
@@ -162,21 +179,31 @@ const ProfilePickerModal: React.FC<Props> = ({
                   title="Thêm hồ sơ"
                   titleProps={{ fontWeight: 'bold', color: 'white' }}
                   backgroundColor="blue500"
-                  onPress={openMathForAdd}
+                  onPress={() => openMathGate('add')}
                 />
               ) : null}
             </View>
-          </Pressable>
+          </View>
         </Pressable>
       </Modal>
-      <MathModal visible={mathModalVisible} onClose={handleMathClose} onSuccess={handleMathSuccess} />
+      <MathModal
+        visible={visible && mathModalVisible}
+        onClose={handleMathClose}
+        onSuccess={handleMathSuccess}
+      />
       <CreateAccountModal
-        visible={createAccountVisible}
+        visible={visible && createAccountVisible}
         onClose={() => setCreateAccountVisible(false)}
-        onSuccess={() => {}}
-        onCreate={(kid) => {
+        onSuccess={() => setCreateAccountVisible(false)}
+        onCreate={(data) => {
+          const next = createKid(kids, data);
+          const created = next[next.length - 1];
+          if (!created) return;
           kidsHydratedRef.current = true;
-          setKids((prev) => createKid(prev, kid));
+          setKids(next);
+          setSelectedKid(created);
+          void setSelectedKidId(created.id);
+          notifyKidsUpdated(next, created);
         }}
       />
     </>

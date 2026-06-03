@@ -38,8 +38,8 @@ const HomeSelectedKidCard: React.FC<Props> = ({ kid, onPress }) => {
             <RText type="h5" fontWeight="bold" color="black">
               {isPlaceholder ? 'Xin chào!' : `Xin chào ${displayKid.name}!`}
             </RText>
-            <RText type="l4" fontWeight="medium" color="black">
-              {isPlaceholder ? 'Chọn hoặc tạo hồ sơ của bé' : 'Bé đã sẵn sàng chưa nào?'}
+            <RText type="l2" fontWeight="medium" color="black">
+              {isPlaceholder ? 'Tạo hồ sơ cho bé để bắt đầu nhé!' : 'Bé đã sẵn sàng chưa nào?'}
             </RText>
           </Col>
         </Box>

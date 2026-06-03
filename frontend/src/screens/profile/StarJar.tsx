@@ -8,6 +8,7 @@ import MathModal from './components/MathModal';
 import KidCard from './components/KidCard';
 import AddStarModal from './components/AddStarModal';
 import StarHistoryModal from './components/StarHistoryModal';
+import { sortedStarsWithIds } from './starRecordUtils';
 import { Octicons } from '@expo/vector-icons';
 import { playButton } from '@/services/Sfx';
 import BottomBar from '@/navigation/BottomBar';
@@ -77,10 +78,10 @@ const StarJar = () => {
   const handleUpdateStarRecord = (kidId: string, starId: string, updates: Pick<StarRecord, 'reason' | 'count'>) => {
     setKids(prev => prev.map(k => {
       if (k.id !== kidId) return k;
-      const list = Array.isArray(k.stars) ? k.stars : [];
+      const normalized = sortedStarsWithIds(k.stars, kidId);
       return {
         ...k,
-        stars: list.map(s => (s.id === starId ? { ...s, ...updates } : s)),
+        stars: normalized.map(s => (s.id === starId ? { ...s, ...updates } : s)),
       };
     }));
   };
@@ -88,8 +89,8 @@ const StarJar = () => {
   const handleDeleteStarRecord = (kidId: string, starId: string) => {
     setKids(prev => prev.map(k => {
       if (k.id !== kidId) return k;
-      const list = Array.isArray(k.stars) ? k.stars : [];
-      return { ...k, stars: list.filter(s => s.id !== starId) };
+      const normalized = sortedStarsWithIds(k.stars, kidId);
+      return { ...k, stars: normalized.filter(s => s.id !== starId) };
     }));
   };
 

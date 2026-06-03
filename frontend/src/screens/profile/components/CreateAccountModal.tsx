@@ -67,14 +67,14 @@ const CreateAccountModal: React.FC<Props> = ({ visible, onClose, onSuccess, onCr
                         <View style={styles.badge}>
                             <Ionicons name="sparkles-outline" size={18} color="#713f13" />
                             <RText type="l2" fontWeight="bold" style={styles.badgeText}>
-                                New Super Kid
+                                Thêm hồ sơ mới
                             </RText>
                         </View>
                         <Space size="4x" />
 
                         <Box gap="2x">
                             <RText type="l2" fontWeight="bold" color="black">
-                                What's their name?
+                                Bé tên là gì?
                             </RText>
                             <TextInput
                                 value={name}
@@ -89,7 +89,7 @@ const CreateAccountModal: React.FC<Props> = ({ visible, onClose, onSuccess, onCr
 
                         <Box gap="2x">
                             <RText type="l2" fontWeight="bold" color="black">
-                                Pick an avatar
+                                Chọn một biểu tượng
                             </RText>
                             <ScrollView contentContainerStyle={styles.avatarGrid} showsVerticalScrollIndicator={false}>
                                 {AVATARS.map(a => (
@@ -111,7 +111,7 @@ const CreateAccountModal: React.FC<Props> = ({ visible, onClose, onSuccess, onCr
 
                         <Box gap="2x">
                             <RText type="l2" fontWeight="bold" color="black">
-                                Favorite Color
+                                Màu sắc yêu thích của bé    
                             </RText>
                             <View style={styles.colorRow}>
                                 {COLORS.map(c => (
@@ -140,7 +140,7 @@ const CreateAccountModal: React.FC<Props> = ({ visible, onClose, onSuccess, onCr
                             ]}
                         >
                             <RText type="l2" color="white" fontWeight="bold">
-                                Create Profile!
+                                Tạo hồ sơ!
                             </RText>
                         </Pressable>
                     </ScrollView>

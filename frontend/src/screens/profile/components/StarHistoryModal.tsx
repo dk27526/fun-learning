@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, StyleSheet, ScrollView, View } from 'react-native';
+import { Alert, Modal, Pressable, StyleSheet, ScrollView, TouchableOpacity, View } from 'react-native';
 import { RText, Space } from '@/components/ui-kit';
 import { Entypo, Feather } from '@expo/vector-icons';
 import { playButton } from '@/services/Sfx';
 import type { Kid, StarRecord } from '@/types';
 import AddStarModal from './AddStarModal';
+import { sortedStarsWithIds } from '../starRecordUtils';
 
 type Props = {
   visible: boolean;
@@ -38,16 +39,14 @@ const StarHistoryModal: React.FC<Props> = ({
     if (!visible) setEditingStarId(null);
   }, [visible]);
 
-  const rows = useMemo(() => {
-    const list = kid?.stars ? [...kid.stars] : [];
-    list.sort((a, b) => b.timestamp - a.timestamp);
-    return list;
-  }, [kid]);
+  const rows = useMemo(
+    () => (kid ? sortedStarsWithIds(kid.stars, kid.id) : []),
+    [kid],
+  );
 
-  const editingRecord =
-    editingStarId && kid
-      ? (Array.isArray(kid.stars) ? kid.stars : []).find((s) => s.id === editingStarId)
-      : undefined;
+  const editingRecord = editingStarId
+    ? rows.find((s) => s.id === editingStarId)
+    : undefined;
 
   const total = rows.reduce((s, r) => s + (r.count || 0), 0);
   const headerTint = kid?.color || '#bfdbfe';
@@ -79,90 +78,116 @@ const StarHistoryModal: React.FC<Props> = ({
     onUpdateStarRecord(kid.id, editingStarId, { reason, count });
   };
 
+  const showEdit = !!editingStarId && !!editingRecord;
+
   return (
     <>
-      <AddStarModal
-        visible={!!editingStarId && !!editingRecord}
-        onClose={closeEditModal}
-        onAdd={handleEditSave}
-        kidName={kid?.name ?? ''}
-        variant="edit"
-        initialReason={editingRecord?.reason}
-        initialCount={editingRecord?.count}
-      />
-      <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
-        <Pressable style={styles.backdrop} onPress={onClose}>
-          <Pressable style={styles.card} onPress={() => void 0}>
-            <View style={[styles.header, { backgroundColor: headerTint }]}>
-              <Pressable onPress={() => { playButton(); onClose(); }} style={styles.closeIcon}>
-                <Entypo name="cross" size={22} color="#451a03" />
-              </Pressable>
-              <RText type="h5" fontWeight="bold" align="center" color="black" numberOfLines={1}>
-                {`Hòm sao của ${kid?.name}`}
-              </RText>
-              <RText type="l3" color="gray" align="center">
-                {total} sao
-              </RText>
-            </View>
+      <Modal
+        transparent
+        visible={visible}
+        animationType="fade"
+        presentationStyle="overFullScreen"
+        onRequestClose={showEdit ? closeEditModal : onClose}
+      >
+        <View style={styles.backdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFillObject}
+            onPress={showEdit ? closeEditModal : onClose}
+            accessibilityRole="button"
+          />
+          <View style={styles.card} pointerEvents="box-none">
+            <View style={styles.historyBody} pointerEvents={showEdit ? 'none' : 'auto'}>
+              <View style={[styles.header, { backgroundColor: headerTint }]}>
+                <Pressable onPress={() => { playButton(); onClose(); }} style={styles.closeIcon}>
+                  <Entypo name="cross" size={22} color="#451a03" />
+                </Pressable>
+                <RText type="h5" fontWeight="bold" align="center" color="black" numberOfLines={1}>
+                  {`Hòm sao của ${kid?.name}`}
+                </RText>
+                <RText type="l3" color="gray" align="center">
+                  {total} sao
+                </RText>
+              </View>
 
-            <ScrollView
-              style={styles.scroll}
-              contentContainerStyle={styles.scrollContent}
-              showsVerticalScrollIndicator={false}
-            >
-              {rows.length === 0 ? (
-                <View style={styles.empty}>
-                  <RText type="l2" color="gray" align="center">
-                    Chưa có sao nào. Nhấn “Thưởng sao” trên thẻ để thưởng cho bé!
-                  </RText>
-                </View>
-              ) : (
-                rows.map((r: StarRecord) => (
-                  <View key={r.id} style={styles.row}>
-                    <View style={styles.rowTop}>
-                      <RText type="l2" fontWeight="bold" color="black" style={styles.reason}>
-                        {r.reason || 'Sao'}
-                      </RText>
-                      <View style={styles.rowActions}>
-                        <View style={styles.countPill}>
-                          <RText type="l2" fontWeight="bold" style={styles.countText}>
-                            +{r.count ?? 1}
-                          </RText>
-                          <RText type="l3">⭐️</RText>
-                        </View>
-                        {onUpdateStarRecord ? (
-                          <Pressable
-                            hitSlop={6}
-                            style={styles.iconBtn}
-                            onPress={() => {
-                              playButton();
-                              setEditingStarId(r.id);
-                            }}
-                          >
-                            <Feather name="edit-2" size={18} color="#2563eb" />
-                          </Pressable>
-                        ) : null}
-                        {onDeleteStarRecord ? (
-                          <Pressable
-                            hitSlop={6}
-                            style={styles.iconBtn}
-                            onPress={() => confirmDelete(r)}
-                          >
-                            <Feather name="trash-2" size={18} color="#dc2626" />
-                          </Pressable>
-                        ) : null}
-                      </View>
-                    </View>
-                    <RText type="l3" color="gray">
-                      {formatWhen(r.timestamp)}
+              <ScrollView
+                style={styles.scroll}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                {rows.length === 0 ? (
+                  <View style={styles.empty}>
+                    <RText type="l2" color="gray" align="center">
+                      Chưa có sao nào. Nhấn “Thưởng sao” trên thẻ để thưởng cho bé!
                     </RText>
                   </View>
-                ))
-              )}
-              <Space size="2x" />
-            </ScrollView>
-          </Pressable>
-        </Pressable>
+                ) : (
+                  rows.map((r: StarRecord) => (
+                    <View key={r.id} style={styles.row}>
+                      <View style={styles.rowTop}>
+                        <RText type="l2" fontWeight="bold" color="black" style={styles.reason}>
+                          {r.reason || 'Sao'}
+                        </RText>
+                        <View style={styles.rowActions}>
+                          <View style={styles.countPill}>
+                            <RText type="l2" fontWeight="bold" style={styles.countText}>
+                              +{r.count ?? 1}
+                            </RText>
+                            <RText type="l3">⭐️</RText>
+                          </View>
+                          {onUpdateStarRecord ? (
+                            <TouchableOpacity
+                              activeOpacity={0.7}
+                              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                              style={styles.iconBtn}
+                              onPress={() => {
+                                playButton();
+                                setEditingStarId(r.id);
+                              }}
+                            >
+                              <Feather name="edit-2" size={18} color="#2563eb" />
+                            </TouchableOpacity>
+                          ) : null}
+                          {onDeleteStarRecord ? (
+                            <TouchableOpacity
+                              activeOpacity={0.7}
+                              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                              style={styles.iconBtn}
+                              onPress={() => {
+                                playButton();
+                                confirmDelete(r);
+                              }}
+                            >
+                              <Feather name="trash-2" size={18} color="#dc2626" />
+                            </TouchableOpacity>
+                          ) : null}
+                        </View>
+                      </View>
+                      <RText type="l3" color="gray">
+                        {formatWhen(r.timestamp)}
+                      </RText>
+                    </View>
+                  ))
+                )}
+                <Space size="2x" />
+              </ScrollView>
+            </View>
+
+            {showEdit ? (
+              <View style={styles.editOverlay} pointerEvents="auto">
+                <AddStarModal
+                  visible
+                  onClose={closeEditModal}
+                  onAdd={handleEditSave}
+                  kidName={kid?.name ?? ''}
+                  variant="edit"
+                  initialReason={editingRecord?.reason}
+                  initialCount={editingRecord?.count}
+                />
+              </View>
+            ) : null}
+          </View>
+        </View>
       </Modal>
     </>
   );
@@ -177,11 +202,21 @@ const styles = StyleSheet.create({
   },
   card: {
     maxHeight: '78%',
+    width: '100%',
     borderRadius: 20,
     borderWidth: 2,
     borderColor: '#e7e2d6',
     overflow: 'hidden',
     backgroundColor: '#ffffff',
+    zIndex: 1,
+  },
+  historyBody: {
+    width: '100%',
+  },
+  editOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#ffffff',
+    zIndex: 10,
   },
   header: {
     paddingHorizontal: 16,

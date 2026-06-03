@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { SvgChild, SvgHome2, SvgStar } from '@/assets/svg';
 import SCREENS from '@/screens/info';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
@@ -9,15 +9,21 @@ export { bottomBarContentPadding, BOTTOM_BAR_SCROLL_PADDING } from '@/navigation
 import { Home, StarJar } from '@/screens';
 import { playButton } from '@/services/Sfx';
 import { useNavFunc } from './useNavFunc';
-import { getSelectedKidId, loadKids } from '@/services/ProfilesService';
-import { Kid } from '@/types';
-import { useFocusEffect } from '@react-navigation/native';
+import { useCommonStore } from '@/stores/Common';
+
+const DEFAULT_BAR_COLOR = '#6EE7D8';
 
 const BottomTabNavigation = () => {
   const insets = useSafeAreaInsets();
   const { navigate } = useNavFunc();
-  const [selectedKid, setSelectedKid] = useState<Kid | null>(null);
-  const loadEpochRef = useRef(0);
+  const kids = useCommonStore((state) => state.kids);
+  const selectedKidId = useCommonStore((state) => state.selectedKidId);
+
+  const barColor = useMemo(() => {
+    const list = Array.isArray(kids) ? kids : [];
+    const kid = list.find((k) => k.id === selectedKidId) ?? null;
+    return kid?.color ?? DEFAULT_BAR_COLOR;
+  }, [kids, selectedKidId]);
 
   const tabs = [
     { icon: SvgChild, screen: SCREENS.Results, name: 'child' },
@@ -26,27 +32,12 @@ const BottomTabNavigation = () => {
   ];
   const scales = useRef(tabs.map(() => new Animated.Value(1))).current;
 
-  useFocusEffect(
-    React.useCallback(() => {
-      const epoch = ++loadEpochRef.current;
-      const loadSelectedKid = async () => {
-        const [kidsData, selectedKidId] = await Promise.all([loadKids(), getSelectedKidId()]);
-        if (epoch !== loadEpochRef.current) return;
-        setSelectedKid(kidsData.find((k) => k.id === selectedKidId) || null);
-      };
-      loadSelectedKid();
-      return () => {
-        loadEpochRef.current += 1;
-      };
-    }, [])
-  );
-
   return (
     <View
       style={[
         styles.bar,
         {
-          backgroundColor: selectedKid ? selectedKid?.color : '#6EE7D8',
+          backgroundColor: barColor,
           bottom: insets.bottom + BOTTOM_BAR_MARGIN,
         },
       ]}
