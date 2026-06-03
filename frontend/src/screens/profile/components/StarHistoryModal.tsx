@@ -5,8 +5,6 @@ import { Entypo, Feather } from '@expo/vector-icons';
 import { playButton } from '@/services/Sfx';
 import type { Kid, StarRecord } from '@/types';
 import AddStarModal from './AddStarModal';
-import MathModal from './MathModal';
-import { MathIntent } from '@/navigation/BottomBar';
 
 type Props = {
   visible: boolean;
@@ -58,12 +56,12 @@ const StarHistoryModal: React.FC<Props> = ({
     if (!kid || !onDeleteStarRecord) return;
     playButton();
     Alert.alert(
-      'Remove this star?',
-      r.reason || 'This entry will be removed from history.',
+      'Xóa sao này?',
+      r.reason || 'Sao bị xoá sẽ không thể hoàn tác.',
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'Hủy', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'Xóa',
           style: 'destructive',
           onPress: () => {
             onDeleteStarRecord(kid.id, r.id);
@@ -100,10 +98,10 @@ const StarHistoryModal: React.FC<Props> = ({
                 <Entypo name="cross" size={22} color="#451a03" />
               </Pressable>
               <RText type="h5" fontWeight="bold" align="center" color="black" numberOfLines={1}>
-                {kid?.name ? `${kid.name}'s stars` : 'Star history'}
+                {`Hòm sao của ${kid?.name}`}
               </RText>
               <RText type="l3" color="gray" align="center">
-                {total} total {total === 1 ? 'star' : 'stars'}
+                {total} sao
               </RText>
             </View>
 
@@ -115,7 +113,7 @@ const StarHistoryModal: React.FC<Props> = ({
               {rows.length === 0 ? (
                 <View style={styles.empty}>
                   <RText type="l2" color="gray" align="center">
-                    No stars yet. Tap “Add Star” on the card to celebrate something awesome!
+                    Chưa có sao nào. Nhấn “Thưởng sao” trên thẻ để thưởng cho bé!
                   </RText>
                 </View>
               ) : (
@@ -123,7 +121,7 @@ const StarHistoryModal: React.FC<Props> = ({
                   <View key={r.id} style={styles.row}>
                     <View style={styles.rowTop}>
                       <RText type="l2" fontWeight="bold" color="black" style={styles.reason}>
-                        {r.reason || 'Star'}
+                        {r.reason || 'Sao'}
                       </RText>
                       <View style={styles.rowActions}>
                         <View style={styles.countPill}>

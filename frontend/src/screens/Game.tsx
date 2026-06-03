@@ -15,6 +15,7 @@ import { playCorrect, playWrong, playVictory, preloadSfx, stopSfx } from '@/serv
 import vietnameseQuestions from '@/data/vietnamese-questions.json';
 import englishQuestions from '@/data/english-questions.json';
 import { addKidScore, getSelectedKidId, loadKids, saveKids } from '@/services/ProfilesService';
+import { addGameResult } from '@/services/GameResultsService';
 import { KidScoreRecord } from '@/types';
 
 // Generic game level type - can be extended for different game types
@@ -75,7 +76,7 @@ const Game = () => {
   const params = route.params as GameParams | undefined;
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
-  const isTablet = Math.min(width, height) >= 768;
+  const isCompactIPhoneLayout = !isLandscape && height < 760;
 
   const level = (params?.level || MathLevel.COUNTING) as GameLevel;
   const subject = params?.subject || 'Math';
@@ -86,6 +87,7 @@ const Game = () => {
   const [feedback, setFeedback] = useState<'none' | 'correct' | 'wrong'>('none');
   const [isSpeaking, setIsSpeaking] = useState(false);
   const insets = useSafeAreaInsets();
+  const topInsetOffset = insets.top;
   const gameMode = params?.gameMode || 'stars';
   const [fireTick, setFireTick] = useState(0);
   const TOTAL_QUESTIONS = 10;
@@ -96,7 +98,7 @@ const Game = () => {
   const victoryPlayedRef = useRef(false);
   const trophyScaleAnim = useRef(new Animated.Value(1)).current;
   const trophyLoopRef = useRef<Animated.CompositeAnimation | null>(null);
-  const scoreSavedRef = useRef(false);
+  const sessionSavedRef = useRef(false);
   /** First wrong tap on this question forfeits the star even if they answer correctly later. */
   const missedStarThisQuestionRef = useRef(false);
 
@@ -117,15 +119,6 @@ const Game = () => {
     }
   }, [subject]);
 
-  const gamePanelSize = isLandscape
-    ? Math.min(height * 0.62, width * 0.38, isTablet ? 420 : 340)
-    : Math.min(width * 0.9, isTablet ? 520 : 420);
-  const gamePanelHeight = isLandscape
-    ? gamePanelSize
-    : Math.min(height * 0.5, isTablet ? 300 : 240);
-  const answersMaxWidth = isLandscape
-    ? Math.min(width * 0.42, 540)
-    : Math.min(width - 24, 560);
   // Loading spinner animation
   const spinAnim = useRef(new Animated.Value(0)).current;
   const spinLoopRef = useRef<Animated.CompositeAnimation | null>(null);
@@ -385,14 +378,67 @@ const Game = () => {
     return q as QuestionType;
   };
 
+  const saveGameSession = useCallback(async () => {
+    if (sessionSavedRef.current) return;
+    const questionsPlayed = Math.min(currentIndex, TOTAL_QUESTIONS);
+    if (questionsPlayed === 0 && score === 0) return;
+
+    sessionSavedRef.current = true;
+    try {
+      await addGameResult({
+        subject,
+        gameMode,
+        level: String(level),
+        score,
+        rightAnswers: score,
+        totalQuestions: TOTAL_QUESTIONS,
+        points: score * 10,
+      });
+
+      const selectedKidId = await getSelectedKidId();
+      if (selectedKidId) {
+        const kids = await loadKids();
+        const record: KidScoreRecord = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+          timestamp: Date.now(),
+          subject: subject as 'Math' | 'Vietnamese',
+          level: String(level),
+          gameMode,
+          totalScore: score * 10,
+        };
+        await saveKids(addKidScore(kids, selectedKidId, record));
+      }
+    } catch (error) {
+      sessionSavedRef.current = false;
+      console.error('Failed to save game session', error);
+    }
+  }, [currentIndex, score, subject, gameMode, level]);
+
   const handleBack = () => {
+    void saveGameSession();
     navigate('Tabs', { screen: 'Home' });
   };
 
+  useEffect(() => {
+    if (!loading && questions.length > 0) {
+      sessionSavedRef.current = false;
+    }
+  }, [loading, questions.length]);
+
+  useEffect(() => {
+    if (loading) return;
+    const roundComplete =
+      currentIndex >= TOTAL_QUESTIONS ||
+      (questions.length > 0 && currentIndex >= questions.length);
+    if (roundComplete) {
+      void saveGameSession();
+    }
+  }, [loading, currentIndex, questions.length, saveGameSession]);
+
   if (loading) {
     return (
-      <ScreenContainer withSafeView={!isLandscape}>
-        <GameTopOverlay top={insets.top + 8} onBack={handleBack} />
+      <ScreenContainer withSafeView={false}>
+        <GameTopOverlay top={topInsetOffset + 8} onBack={handleBack} />
         <View style={styles.loadingContainer}>
           <Animated.View style={{ transform: [{ rotate: spinAnim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
             <Icon name="star" size={64} color="#3b82f6" />
@@ -408,24 +454,6 @@ const Game = () => {
 
   const noQuestionsLeft = currentIndex >= TOTAL_QUESTIONS || !questions[currentIndex];
   if (noQuestionsLeft) {
-    if (!scoreSavedRef.current) {
-      scoreSavedRef.current = true;
-      (async () => {
-        const selectedKidId = await getSelectedKidId();
-        if (!selectedKidId) return;
-        const kids = await loadKids();
-        const record: KidScoreRecord = {
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
-          timestamp: Date.now(),
-          subject: subject as 'Math' | 'Vietnamese',
-          level: String(level),
-          gameMode,
-          totalScore: score * 10,
-        };
-        const updated = addKidScore(kids, selectedKidId, record);
-        await saveKids(updated);
-      })().catch(() => void 0);
-    }
     const getVictoryTitle = () => {
       const pct = TOTAL_QUESTIONS ? score / TOTAL_QUESTIONS : 0;
       if (pct >= 0.9) return 'Xuất sắc!';
@@ -483,7 +511,9 @@ const Game = () => {
   const onSpeak = canSpeak
     ? () => onPlayAudio(textToSpeak)
     : undefined;
-  const progress = Math.min(currentIndex, TOTAL_QUESTIONS) / TOTAL_QUESTIONS;
+  const progress = subject === 'Math'
+    ? 0
+    : Math.min(currentIndex / TOTAL_QUESTIONS, 1);
 
   const vnDifficulty = subject === 'Vietnamese' ? getVnDifficultyFromLevel(level) : null;
   const vnAudioOnly = subject === 'Vietnamese' && vnDifficulty === 'easy';
@@ -491,14 +521,23 @@ const Game = () => {
   const enAudioOnly = subject === 'English' && enDifficulty === 'easy';
 
   return (
-    <ScreenContainer withSafeView={!isLandscape}>
+    <ScreenContainer withSafeView={false}>
       <View style={styles.backgroundOverlay} />
-      <GameTopOverlay top={insets.top + 8} score={score} starsCount onBack={handleBack} backButton title={params?.subject === 'Vietnamese' ? 'Tiếng Việt' : 'Toán'} />
-      <View style={[styles.progressWrap, { top: insets.top + 56 }]}>
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+      <GameTopOverlay
+        top={topInsetOffset + 8}
+        score={score}
+        starsCount
+        onBack={handleBack}
+        backButton
+        title={subject}
+      />
+      {subject !== 'Math' && (
+        <View style={[styles.progressWrapper, { top: topInsetOffset + 54 }]}>
+          <View style={styles.progressTrack}>
+            <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+          </View>
         </View>
-      </View>
+      )}
       {isLandscape ? (
         <Box flex={1} justifyContent="center" alignItems="center" padding="2x">
           <View style={styles.landscapeRowWrapper}>
@@ -525,11 +564,7 @@ const Game = () => {
                 {gameMode === 'neon' ? (
                   <NeonDefender fireTick={fireTick} />
                 ) : (
-                  <StarsHarvest
-                    score={score}
-                    boxWidth={isLandscape ? gamePanelSize : undefined}
-                    boxHeight={isLandscape ? gamePanelHeight : undefined}
-                  />
+                  <StarsHarvest score={score} />
                 )}
               </Box>
 
@@ -539,7 +574,7 @@ const Game = () => {
                 alignItems="center"
                 justifyContent="center"
                 paddingTop='3x'
-                paddingHorizontal='3x'
+                paddingRight='6x'
               >
                 <Animated.View style={[styles.questionContainer, shakeStyle]}>
                   <Question
@@ -549,8 +584,8 @@ const Game = () => {
                     audioOnly={vnAudioOnly || enAudioOnly}
                   />
 
-                  <Space size="1x" />
-                  <View style={[styles.answersGrid, { maxWidth: answersMaxWidth }]}>
+                  <Space size="4x" />
+                  <View style={styles.answersGrid}>
                     <AnswersGrid
                       options={(questions[currentIndex]?.options as any[]) || []}
                       correctAnswer={(questions[currentIndex]?.correctAnswer as any) ?? ''}
@@ -564,44 +599,55 @@ const Game = () => {
           </View>
         </Box>
       ) : (
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <Box padding="2x" paddingBottom="4x">
-            <Box alignItems="center" flexDirection="column">
-              {gameMode === 'neon' ? (
-                <NeonDefender fireTick={fireTick} />
-              ) : (
-                <StarsHarvest
-                  score={score}
-                  boxWidth={isLandscape ? gamePanelSize : undefined}
-                  boxHeight={isLandscape ? gamePanelHeight : undefined}
+        <ScrollView
+          contentContainerStyle={[
+            styles.portraitScrollContent,
+            isCompactIPhoneLayout ? styles.portraitScrollContentCompact : null,
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          <View
+            style={[
+              styles.portraitContent,
+              {
+                paddingTop: subject === 'Math' ? 8 : 30,
+              },
+            ]}
+          >
+            <View style={styles.portraitGameArea}>
+              <Box alignItems="center" flexDirection="column" gap="2x">
+                <EncouragementText
+                  visible={feedback === 'correct'}
+                  scaleAnim={encouragementScaleAnim}
+                  text="Awesome!"
+                  containerStyle={styles.encouragementContainer as any}
+                  textStyle={styles.encouragementText}
                 />
-              )}
-              <EncouragementText
-                visible={feedback === 'correct'}
-                scaleAnim={encouragementScaleAnim}
-                text="Awesome!"
-                containerStyle={styles.encouragementContainer as any}
-                textStyle={styles.encouragementText}
-              />
-            </Box>
-            <Animated.View style={[styles.questionContainer, shakeStyle]}>
+                {gameMode === 'neon' ? (
+                  <NeonDefender fireTick={fireTick} />
+                ) : (
+                  <StarsHarvest score={score} />
+                )}
+              </Box>
+            </View>
+            <Animated.View style={[styles.questionContainer, shakeStyle, styles.portraitQuestionCard]}>
               <Question
                 question={getDisplayQuestion()}
                 isSpeaking={isSpeaking}
                 onPlayAudio={onSpeak}
                 audioOnly={vnAudioOnly || enAudioOnly}
               />
-              <Space size="4x" />
-              <View style={[styles.answersGrid, { maxWidth: answersMaxWidth, alignSelf: 'center' }]}>
-                <AnswersGrid
-                  options={(questions[currentIndex]?.options as any[]) || []}
-                  correctAnswer={(questions[currentIndex]?.correctAnswer as any) ?? ''}
-                  feedback={feedback}
-                  onPress={handleAnswer}
-                />
-              </View>
             </Animated.View>
-          </Box>
+            <Space size={isCompactIPhoneLayout ? '2x' : '4x'} />
+            <View style={styles.answersGrid}>
+              <AnswersGrid
+                options={(questions[currentIndex]?.options as any[]) || []}
+                correctAnswer={(questions[currentIndex]?.correctAnswer as any) ?? ''}
+                feedback={feedback}
+                onPress={handleAnswer}
+              />
+            </View>
+          </View>
         </ScrollView>
       )}
     </ScreenContainer>
@@ -623,29 +669,21 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     backgroundColor: '#f1f5f9',
   },
-  scrollContent: {
-    paddingBottom: 16,
-    zIndex: 1,
-    marginTop: 50
-  },
-  progressWrap: {
+  progressWrapper: {
     position: 'absolute',
-    left: 30,
-    right: 30,
-    zIndex: 15,
-    gap: 16,
+    left: 20,
+    right: 20,
+    zIndex: 12,
   },
   progressTrack: {
     width: '100%',
-    height: 16,
+    height: 10,
     borderRadius: 999,
-    backgroundColor: '#dbeafe',
+    backgroundColor: '#cbd5e1',
     overflow: 'hidden',
-    marginTop: 20
   },
   progressFill: {
     height: '100%',
-    borderRadius: 999,
     backgroundColor: '#3b82f6',
   },
   loadingContainer: {
@@ -660,11 +698,29 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   questionContainer: {
-    width: '100%',
+    width: '98%',
     alignItems: 'center',
   },
   answersGrid: {
     width: '100%',
+    paddingHorizontal: 16,
+  },
+  portraitContent: {
+    justifyContent: 'flex-start',
+  },
+  portraitGameArea: {
+    paddingHorizontal: 16,
+  },
+  portraitQuestionCard: {
+    paddingHorizontal: 16,
+    marginTop: 8,
+    marginBottom: 2,
+  },
+  portraitScrollContent: {
+    paddingBottom: 14,
+  },
+  portraitScrollContentCompact: {
+    paddingBottom: 28,
   },
   encouragementContainer: {
     position: 'absolute',

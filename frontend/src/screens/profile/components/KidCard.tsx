@@ -17,7 +17,7 @@ const KidCard: React.FC<Props> = ({ kid, onAddStar, onOpenHistory }) => {
     const total = starsList.reduce((sum, s) => sum + (s.count || 0), 0);
     const lastReward = starsList.length
         ? `Lần thưởng gần nhất: ${new Date(starsList[starsList.length - 1].timestamp).toLocaleDateString()}`
-        : 'Bắt đầu hành trình của bé nào!';
+        : 'Bé nay có ngoan không nào?';
 
     return (
         <View style={styles.shadowWrapper}>

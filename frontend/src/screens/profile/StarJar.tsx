@@ -146,10 +146,10 @@ const StarJar = () => {
                 onPress={() => playButton()}
                 style={styles.logoButton}
               >
-                <RText type="h4">⭐️</RText>
                 <RText type="h4" fontWeight="bold" color="black">
-                  StarJar
+                  Hòm sao
                 </RText>
+                <RText type="h4">⭐️</RText>
               </Pressable>
             </Box>
 

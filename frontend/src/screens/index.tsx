@@ -5,3 +5,4 @@ export { default as SelectLevels } from "./SelectLevels";
 export { default as StarJar } from "./profile/StarJar";
 export { default as KidScores } from "./profile/KidScores";
 export { default as Game } from "./Game";
+export { default as Results } from "./Results";

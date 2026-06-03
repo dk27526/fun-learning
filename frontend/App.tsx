@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo } from 'react';
 import Navigation from './src/navigation/Navigation';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ConfigProvider, DEFAULT_BOTTOM_SHEET_CONFIGS, DEFAULT_DROPDOWN_CONFIGS, DEFAULT_INPUT_CONFIGS, DEFAULT_TEXT_AREA_CONFIGS, Inform, ThemeProvider } from './src/components/ui-kit';
 import { I18nProvider } from './src/i18n/context';
 import { getDeviceIdAsync } from '@/services/DeviceService';
@@ -121,7 +122,7 @@ function App() {
     );
   }
 
-  return appContent;
+  return <SafeAreaProvider>{appContent}</SafeAreaProvider>;
 }
 
 const styles = StyleSheet.create({

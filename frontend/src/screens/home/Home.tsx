@@ -1,47 +1,62 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Animated, Pressable, ScrollView, ImageBackground } from 'react-native';
+import { StyleSheet, Animated, Pressable, ScrollView, ImageBackground, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContainer } from '@/components';
-import { Box, RText, Space, useConfigColors } from '@/components/ui-kit';
+import SpeakCornerButton from '@/components/SpeakCornerButton';
+import { Box, RText, Space } from '@/components/ui-kit';
 import { Kid, LevelConfig } from '@/types';
 import LocalStorage from '@/utils/LocalStorage';
 import { useNavFunc } from '@/navigation/useNavFunc';
 import { playButton } from '@/services/Sfx';
 import BottomBar from '@/navigation/BottomBar';
+import { BOTTOM_BAR_SCROLL_PADDING } from '@/navigation/layoutInsets';
 import { getSelectedKidId, loadKids } from '@/services/ProfilesService';
 import { useFocusEffect } from '@react-navigation/native';
 import HomeSelectedKidCard from '@/screens/home/components/SelectedKidCard';
+import ProfilePickerModal from '@/navigation/ProfilePickerModal';
 
-const SUBJECTS: LevelConfig[] = [
+type SubjectCard = LevelConfig & { speakText: string; speakLanguage: 'vi' | 'en' };
+
+const SUBJECTS: SubjectCard[] = [
   {
     id: 'Math',
     label: 'Math',
     description: 'Toán 🧮',
+    speakText: 'Toán',
+    speakLanguage: 'vi',
     subject: 'Math',
-    color: '#34d399'
+    color: '#34d399',
   },
   {
     id: 'Vietnamese',
     label: 'Vietnamese',
     description: 'Tiếng Việt 🇻🇳',
+    speakText: 'Tiếng Việt',
+    speakLanguage: 'vi',
     subject: 'Vietnamese',
-    color: '#FF6961'
+    color: '#FF6961',
   },
   {
     id: 'English',
     label: 'English',
     description: 'Tiếng Anh 🇬🇧',
+    speakText: 'Tiếng Anh',
+    speakLanguage: 'vi',
     subject: 'English',
-    color: '#60a5fa'
+    color: '#60a5fa',
   },
 ];
 
+const KID_CARD_SCROLL_OFFSET = 80;
+
 const Home = () => {
+  const insets = useSafeAreaInsets();
   const { route, navigate } = useNavFunc();
   const params = route.params as { score?: number; selectedKidId?: string; selectedKidUpdatedAt?: number } | undefined;
   const [score, setScore] = useState<number>(params?.score || 0);
   const [selectedKid, setSelectedKid] = useState<Kid | null>(null);
   const [bounceAnim] = useState(new Animated.Value(0));
-  const colors = useConfigColors();
+  const [profilePickerVisible, setProfilePickerVisible] = useState(false);
 
   // Initialize score from AsyncStorage or route params
   useEffect(() => {
@@ -136,52 +151,80 @@ const Home = () => {
 
   return (
     <>
-      <ScreenContainer>
+      <ScreenContainer withSafeView={false}>
         <ImageBackground
           source={require('@/assets/png/bg.png')}
           resizeMode="cover"
           style={styles.backgroundOverlay}
         />
 
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {selectedKid && (
-            <HomeSelectedKidCard kid={selectedKid} onPress={() => navigate('KidScores')} />
-          )}
-          <Box flex={1} padding="4x" style={[styles.contentContainer, { zIndex: 1 }]}>
-            <Box paddingVertical="4x">
+        <HomeSelectedKidCard
+          kid={selectedKid}
+          onPress={() => {
+            playButton();
+            setProfilePickerVisible(true);
+          }}
+        />
+        <ProfilePickerModal
+          visible={profilePickerVisible}
+          onClose={() => setProfilePickerVisible(false)}
+          onKidsUpdated={(_kids, kid) => setSelectedKid(kid)}
+        />
 
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: insets.bottom + BOTTOM_BAR_SCROLL_PADDING },
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          <View
+            style={[
+              styles.scrollInner,
+              { paddingTop: insets.top + KID_CARD_SCROLL_OFFSET },
+            ]}
+          >
+            <Box paddingVertical="4x" style={[styles.contentContainer, { zIndex: 1 }]}>
               {/* Title Section with Bounce Animation */}
-              <Animated.View style={{ transform: [{ translateY }], marginTop: 20, marginBottom: 16 }}>
-                <Box alignItems="center" marginBottom="6x" paddingTop="20x">
-                  <RText type="h1" fontWeight="bold" style={[styles.title, { color: '#1e293b' }]}>
-                    Fun Learning
-                  </RText>
+              <Animated.View style={{ transform: [{ translateY }], marginBottom: 10, marginTop: 20 }}>
+                <Box alignItems="center" marginBottom="6x" paddingTop="4x">
+                  <View style={styles.titleBlock}>
+                    <View style={styles.titleLine} />
+                    <Text style={styles.titleText}>FUN LEARNING</Text>
+                    <View style={styles.titleLine} />
+                  </View>
                 </Box>
               </Animated.View>
-              <Space size="8x" />
+              <Space size="7x" />
               {/* Level Buttons */}
               <Box style={{ width: '100%' }} gap="8x">
-                {SUBJECTS.map((level) => (
-                  <Pressable
-                    key={level.id}
-                    onPress={() => handleSubjectPress(level.id)}
-                    style={({ pressed }) => [
-                      styles.levelButton,
-                      { backgroundColor: level.color },
-                      pressed && styles.buttonPressed,
-                    ]}
-                  >
-                    <RText type="l3" fontWeight="bold" color="white" style={styles.levelLabel}>
-                      {level.label}
-                    </RText>
-                    <RText type="h4" fontWeight="bold" color="white" style={styles.levelDescription} align="center">
-                      {level.description}
-                    </RText>
-                  </Pressable>
+                {SUBJECTS.map((subjectCard) => (
+                  <View key={subjectCard.id} style={styles.levelButtonWrap}>
+                    <Pressable
+                      onPress={() => handleSubjectPress(subjectCard.id)}
+                      style={({ pressed }) => [
+                        styles.levelButton,
+                        { backgroundColor: subjectCard.color },
+                        pressed && styles.buttonPressed,
+                      ]}
+                    >
+                      <RText type="l3" fontWeight="bold" color="white" style={styles.levelLabel}>
+                        {subjectCard.label}
+                      </RText>
+                      <RText type="h4" fontWeight="bold" color="white" style={styles.levelDescription} align="center">
+                        {subjectCard.description}
+                      </RText>
+                    </Pressable>
+                    <SpeakCornerButton
+                      text={subjectCard.speakText}
+                      language={subjectCard.speakLanguage}
+                      accentColor={selectedKid?.color}
+                    />
+                  </View>
                 ))}
               </Box>
             </Box>
-          </Box>
+          </View>
         </ScrollView>
         <BottomBar />
       </ScreenContainer>
@@ -204,6 +247,10 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+  },
+  scrollInner: {
+    flex: 1,
+    paddingHorizontal: 16,
   },
   scoreBadgeWrapper: {
     position: 'absolute',
@@ -234,9 +281,33 @@ const styles = StyleSheet.create({
   title: {
     letterSpacing: -0.5,
   },
+  titleBlock: {
+    alignSelf: 'center',
+    alignItems: 'stretch',
+  },
+  titleLine: {
+    height: 2,
+    backgroundColor: '#2c3142',
+    borderRadius: 1,
+  },
+  titleText: {
+    fontSize: 30,
+    fontWeight: 'bold',
+    fontFamily: 'Coiny-Regular',
+    color: '#2c3142',
+    textAlign: 'center',
+    paddingVertical: 3,
+    letterSpacing: 0.5,
+  },
+  levelButtonWrap: {
+    width: '100%',
+    position: 'relative',
+  },
   levelButton: {
     width: '100%',
     padding: 20,
+    paddingTop: 16,
+    paddingRight: 52,
     borderRadius: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },

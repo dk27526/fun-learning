@@ -34,6 +34,11 @@ const SCREENS = {
     title: 'Game',
     path: '/game',
   },
+  Results: {
+    name: 'Results',
+    title: 'Results',
+    path: '/results',
+  },
 }
 
 export default SCREENS;

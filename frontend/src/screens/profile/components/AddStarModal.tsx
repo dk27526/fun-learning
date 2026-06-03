@@ -16,14 +16,14 @@ type Props = {
 };
 
 const PRESET_REASONS = [
-  'Cleaned Room 🧹',
-  'Homework 📚',
-  'Chores 🧺',
-  'Sharing 🤝',
-  'Ate Veggies 🥦',
-  'Brushed Teeth 🦷',
-  'Polite 😊',
-  'Listening 👂',
+  'Dọn phòng 🧹',
+  'Làm bài tập 📚',
+  'Giúp việc nhà 🧺',
+  'Chia sẻ 🤝',
+  'Ăn rau 🥦',
+  'Đánh răng sạch 🦷',
+  'Lễ phép 😊',
+  'Vâng lời 👂',
 ];
 
 const AddStarModal: React.FC<Props> = ({
@@ -83,14 +83,14 @@ const AddStarModal: React.FC<Props> = ({
               <Ionicons name="trophy" size={32} color="#eab308" />
             </View>
             <RText type="h6" fontWeight="bold" align="center" style={styles.headerText}>
-              Great Job, {kidName}!
+              Chúc mừng {kidName}!
             </RText>
           </View>
 
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <View style={styles.counterSection}>
               <RText type="l3" fontWeight="bold" color="gray" style={styles.sectionLabel}>
-                {variant === 'edit' ? 'Number of stars' : 'Stars to Add'}
+                Số sao
               </RText>
               <View style={styles.counterRow}>
                 <Pressable
@@ -124,7 +124,7 @@ const AddStarModal: React.FC<Props> = ({
 
             <View style={styles.reasonSection}>
               <RText type="l3" fontWeight="bold" color="gray" style={styles.sectionLabel}>
-                What for?
+                Bé vừa làm được gì?
               </RText>
               <View style={styles.reasonGrid}>
                 {PRESET_REASONS.map(r => {
@@ -148,8 +148,8 @@ const AddStarModal: React.FC<Props> = ({
               <TextInput
                 value={customReason}
                 onChangeText={setCustomReason}
-                placeholder="✨ Something else..."
-                placeholderTextColor="#94a3b8"
+                placeholder="✨ Lí do khác..."
+                placeholderTextColor="black"
                 style={styles.customInput}
               />
             </View>
@@ -164,7 +164,7 @@ const AddStarModal: React.FC<Props> = ({
               ]}
             >
               <RText type="h6" fontWeight="bold" color="white">
-                {variant === 'edit' ? 'Save changes ⭐️' : 'Add Stars! ⭐️'}
+                {variant === 'edit' ? 'Lưu thay đổi ⭐️' : 'Thưởng sao! ⭐️'}
               </RText>
             </Pressable>
           </ScrollView>

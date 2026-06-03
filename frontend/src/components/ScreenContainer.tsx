@@ -1,17 +1,20 @@
 import React, { ReactElement, useEffect } from 'react';
-import { Platform, SafeAreaView, StatusBar, StyleSheet, View, ViewStyle } from 'react-native';
+import { Platform, StatusBar, StyleSheet, View, ViewStyle } from 'react-native';
+import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import { useConfigColors } from './ui-kit';
 import { useCommonStore } from '@/stores/Common';
 
 interface Props {
   children?: ReactElement | ReactElement[];
   withSafeView?: boolean;
+  /** Which edges get safe-area padding. Defaults exclude bottom for tab screens. */
+  edges?: Edge[];
   style?: ViewStyle;
   withAuthen?: boolean;
 }
 
 const ScreenContainer = (props: Props) => {
-  const { withSafeView = true } = props;
+  const { withSafeView = true, edges = ['top', 'left', 'right'] } = props;
   const colors = useConfigColors();
   const { darkMode } = useCommonStore();
 
@@ -34,7 +37,10 @@ const ScreenContainer = (props: Props) => {
   const Wrapper = withSafeView ? SafeAreaView : View;
 
   return (
-    <Wrapper style={[styles.container, props.style, { backgroundColor: colors.backgroundLight }]}>
+    <Wrapper
+      edges={withSafeView ? edges : undefined}
+      style={[styles.container, props.style, { backgroundColor: colors.backgroundLight }]}
+    >
       {props.children}
     </Wrapper>
   );

@@ -132,3 +132,17 @@ export interface Kid {
   stars: StarRecord[];
   scores?: KidScoreRecord[];
 }
+
+export interface GameResult {
+  id: string;
+  kidId: string;
+  kidName: string;
+  subject: 'Math' | 'Vietnamese' | 'English';
+  gameMode: 'neon' | 'stars';
+  level: string;
+  score: number;
+  rightAnswers?: number;
+  totalQuestions: number;
+  points: number;
+  timestamp: number;
+}

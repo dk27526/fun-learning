@@ -6,17 +6,18 @@ import { useNavFunc } from '@/navigation/useNavFunc';
 import { EnglishLevel, MathLevel, VietnameseLevel } from '@/types';
 import GameTopOverlay from '@/components/game/GameTopOverlay';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import BottomBar from '@/navigation/BottomBar';
 
 type Params = {
   level?: MathLevel | VietnameseLevel | EnglishLevel | string;
   subject?: 'Math' | 'Vietnamese' | 'English';
+  description?: string;
 };
 
 const GameModePicker = () => {
   const { route, navigate } = useNavFunc();
   const params = route.params as Params | undefined;
   const level = params?.level as MathLevel | VietnameseLevel | EnglishLevel | undefined;
+  const description = params?.description;
   const insets = useSafeAreaInsets();
 
   const go = (mode: 'neon' | 'stars') => {
@@ -42,6 +43,7 @@ const GameModePicker = () => {
     inputRange: [0, 1],
     outputRange: [0, -10],
   });
+
   useEffect(() => {
     const bounce = Animated.loop(
       Animated.sequence([
@@ -52,20 +54,21 @@ const GameModePicker = () => {
     bounce.start();
     return () => bounce.stop();
   }, [bounceAnim]);
+
   return (
-    <ScreenContainer>
+    <ScreenContainer withSafeView={false}>
       <ImageBackground
-        source={require('@/assets/png/bg.png')}
+        source={require('@/assets/png/dotBg.png')}
         resizeMode="cover"
         style={styles.backgroundOverlay}
       />
       <GameTopOverlay
         top={insets.top + 8}
         onBack={handleBack}
-        title={params?.subject || 'Math'}
-        readingVoice={true}
+        title={description || params?.subject || 'Math'}
+        readingVoice
         readingText="Chọn chế độ chơi"
-        backButton={true}
+        backButton
       />
       <Animated.View style={{ transform: [{ translateY }] }}>
         <RText type="h2" fontWeight="bold" color="black" align="center" style={{ marginTop: 50 }}>
@@ -100,7 +103,6 @@ const GameModePicker = () => {
           </Animated.View>
         </View>
       </Box>
-      <BottomBar />
     </ScreenContainer>
   );
 };
@@ -115,41 +117,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFDF5',
     zIndex: 0,
   },
-
   column: {
     width: '100%',
     flex: 1,
     alignItems: 'center',
   },
-
   col: {
     width: '100%',
     aspectRatio: 1.5,
   },
-
   cardInner: {
     width: '100%',
     height: '100%',
     borderRadius: 16,
     overflow: 'hidden',
   },
-
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.25)',
-  },
-
-  cardTitle: {
-    position: 'absolute',
-    bottom: 12,
-    left: 12,
-    color: 'white',
-    textShadowColor: 'rgba(0,0,0,0.4)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
-  },
 });
 
 export default GameModePicker;
-
-

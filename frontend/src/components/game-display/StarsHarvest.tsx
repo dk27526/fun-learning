@@ -1,13 +1,9 @@
 import React, { useRef, useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { LinearGradient } from 'expo-linear-gradient';
 
 interface StarsHarvestProps {
   score: number;
-  size?: number;
-  boxWidth?: number | string;
-  boxHeight?: number;
 }
 
 const getStarBoxHTML = () => {
@@ -155,12 +151,7 @@ const getStarBoxHTML = () => {
 </html>`;
 };
 
-export const StarsHarvest: React.FC<StarsHarvestProps> = ({
-  score,
-  size,
-  boxWidth,
-  boxHeight,
-}) => {
+export const StarsHarvest: React.FC<StarsHarvestProps> = ({ score }) => {
   const webViewRef = useRef<WebView>(null);
 
   // Update WebView when score changes
@@ -189,17 +180,7 @@ export const StarsHarvest: React.FC<StarsHarvestProps> = ({
   }, [score]);
 
   return (
-    <LinearGradient
-      colors={['#C875FF', '#FFCCF7']}
-      start={{ x: 0.5, y: 0 }}
-      end={{ x: 0.5, y: 1 }}
-      style={[
-        styles.starBoxContainer,
-        size ? { width: size, maxWidth: size, height: size } : null,
-        boxWidth ? { width: boxWidth as any } : null,
-        boxHeight ? { height: boxHeight } : null,
-      ]}
-    >
+    <View style={styles.starBoxContainer}>
       <WebView
         ref={webViewRef}
         source={{ html: getStarBoxHTML() }}
@@ -255,20 +236,20 @@ export const StarsHarvest: React.FC<StarsHarvestProps> = ({
           }
         }}
       />
-    </LinearGradient>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   starBoxContainer: {
     width: '100%',
-    aspectRatio: 1,
-    maxWidth: 380,
+    maxWidth: 300,
+    height: 300,
     borderRadius: 12,
     overflow: 'hidden',
     borderWidth: 4,
     borderColor: 'rgba(255, 255, 255, 0.5)',
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
   webView: {
     width: '100%',
